@@ -1,9 +1,9 @@
-/* ================= versão de teste: recursos novos =================
+/* ================= recursos novos (dez/2026) =================
    1. Dedução passo a passo dentro da equação (\pause, \uncover<n->{…}, \alert<n>{…})
    2. Unidades e constantes físicas (\qty{3e8}{m/s}, \num, \unit, \const{hbar})
    3. Interativos dentro do slide (GeoGebra, Desmos, PhET, Falstad)
    4. Transformação suave de equações entre slides (glifo a glifo)
-   5. Modo pôster (A0, A1)
+   5. Modo pôster (banner 90 × 120 cm, A0, A1)
    6. Link público para visualizar (arquivo do Drive aberto a quem tiver o link) */
 
 /* ---------- 2. números, unidades e constantes ---------- */
@@ -245,7 +245,7 @@ function posterDeck(sizeKey){
   s.els.push(shapeEl('rect',{x:0,y:0,w:w,h:Math.round(h*.11),fill:'accent',fillOpacity:1,strokeW:0}));
   s.els.push(box({x:pad,y:Math.round(h*.018),w:w-2*pad,h:Math.round(h*.05),size:Math.round(w*.04),bold:true,color:'#ffffff',align:'center',html:'<div>'+esc(i18n('Título do pôster com uma fórmula $E=mc^2$'))+'</div>',font:'title'}));
   s.els.push(box({x:pad,y:Math.round(h*.07),w:w-2*pad,h:Math.round(h*.03),size:Math.round(w*.018),color:'#ffffff',align:'center',html:'<div>'+esc(i18n('Autora Um¹, Autor Dois² · ¹Instituto, Universidade · ²Outra instituição'))+'</div>'}));
-  const cols=3,cw=Math.floor((w-2*pad-(cols-1)*gap)/cols),top=Math.round(h*.13),bh=Math.round(h*.38);
+  const cols=3,cw=Math.floor((w-2*pad-(cols-1)*gap)/cols),top=Math.round(h*.13),bh=Math.floor((h-top-Math.round(h*.04)-gap)/2);
   const blocks=[['Introdução','Motivação e pergunta. Escreva com $\\LaTeX$: $\\nabla\\cdot\\mathbf{E}=\\rho/\\varepsilon_0$.'],['Métodos','Modelo, equações e dados. Unidades: \\qty{2.5e3}{kg m^-3}.'],['Resultados','Figuras, gráficos e tabelas. Arraste imagens para cá.'],
     ['Discussão','O que os resultados significam.'],['Conclusões','Três frases que a pessoa leva para casa.'],['Referências','Use \\cite{chave} no texto; a lista se monta sozinha.']];
   blocks.forEach((bk,i)=>{const c=i%cols,r=Math.floor(i/cols),x=pad+c*(cw+gap),y=top+r*(bh+gap);
@@ -253,7 +253,7 @@ function posterDeck(sizeKey){
       valign:'top',html:'<div><span style="font-size:1.7em"><b>'+esc(i18n(bk[0]))+'</b></span></div><div>'+esc(i18n(bk[1]))+'</div>'}))});
   return normalize({version:3,id:uid(),title:i18n('Pôster sem título'),size:sz,theme:Object.assign({},THEMES.quadro||deck.theme,{showNumbers:false}),preamble:deck.preamble,slides:[s]});
 }
-function newPoster(sizeKey){openDeck(posterDeck(sizeKey||'A0p'),'Pôster criado. Use Arquivo › Fazer download › PDF para o arquivo de impressão no tamanho real.')}
+function newPoster(sizeKey){openDeck(posterDeck(sizeKey||'B90p'),'Pôster criado. Use Arquivo › Fazer download › PDF para o arquivo de impressão no tamanho real.')}
 const isPoster=()=>!!sizeMM();
 
 /* ---------- 6. link público para visualizar ---------- */
@@ -298,7 +298,7 @@ async function startViewer(){
 }
 /* ---------- guia rápido dos recursos novos ---------- */
 function betaGuide(){
-  openModal('Novidades da versão de teste',
+  openModal('Novidades',
     '<ol class="hint bguide">'+
     '<li><b>Dedução passo a passo.</b> Dentro de uma equação, escreva <code>\\pause</code> onde quer parar; cada parte aparece num clique ao apresentar. '+
     'Também funcionam <code>\\uncover&lt;2-&gt;{…}</code> (aparece no passo 2) e <code>\\alert&lt;3&gt;{…}</code> (destaca no passo 3), como no Beamer. Ex.: '+
@@ -306,7 +306,6 @@ function betaGuide(){
     '<li><b>Unidades e constantes.</b> <code>\\qty{3e8}{m/s}</code>, <code>\\num{6.022e23}</code>, <code>\\unit{kg m^2 s^-2}</code>, <code>\\const{hbar}</code> e <code>\\constval{hbar}</code>. Lista completa em Inserir › Unidades e constantes físicas.</li>'+
     '<li><b>Interativos.</b> Inserir › Interativo: GeoGebra, Desmos, PhET ou Falstad. No editor aparece um cartão (duplo clique para testar); na apresentação, funciona de verdade.</li>'+
     '<li><b>Transformação de equações.</b> Duplique um slide, mude a equação (troque termos de lugar) e escolha a transição <b>Transformar</b>: cada símbolo desliza até a nova posição.</li>'+
-    '<li><b>Pôster.</b> Arquivo › Novo pôster (A0 ou A1). O PDF sai no tamanho real de impressão.</li>'+
-    '<li><b>Link para visualizar.</b> Arquivo › Link para visualizar… salva no seu Drive e gera um link que qualquer pessoa abre para assistir, sem login.</li></ol>'+
-    '<p class="hint">Esta é uma versão de teste: as apresentações ficam no mesmo navegador da versão normal, mas os recursos novos só aparecem aqui.</p>',{wide:true});
+    '<li><b>Pôster.</b> Arquivo › Novo pôster (banner 90 × 120 cm, A0 ou A1). O PDF sai no tamanho real de impressão.</li>'+
+    '<li><b>Link para visualizar.</b> Arquivo › Link para visualizar… salva no seu Drive e gera um link que qualquer pessoa abre para assistir, sem login.</li></ol>',{wide:true});
 }

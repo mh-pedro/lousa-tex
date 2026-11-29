@@ -1,6 +1,6 @@
 /* Lousa TeX: service worker simples. Sempre tenta a rede primeiro (para pegar a versão nova)
    e usa a cópia guardada só quando estiver sem conexão. */
-const CACHE = 'lousa-tex-v2';
+const CACHE = 'lousa-tex-v3';
 const CORE = ['./', './index.html', './config.js', './manifest.webmanifest', './icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== CACHE).map(k => caches.delete(k)))).then(() => self.clients.claim())); });

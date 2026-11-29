@@ -112,6 +112,6 @@ planSig=planSignature();
 setupLaunchQueue();
 if(VIEW_ID)startViewer();
 else if(standalone&&!window.__LOUSA_FROM_FILE&&!new URLSearchParams(location.search).get('state')){const h=location.hash;if(h==='#arquivos')showHome();else if(h!=='#editor'){if(prefs.homeSeen)showHome();else showLanding()}}
-if(!VIEW_ID&&/\/teste\/?$/.test(location.pathname)){try{if(!sessionStorage.getItem('lousa-beta-seen')){sessionStorage.setItem('lousa-beta-seen','1');setTimeout(()=>{if(!landingOn()&&!homeOn())betaGuide();else toast('Versão de teste: veja as novidades em Ajuda › Novidades da versão de teste.',9000)},1200)}}catch(e){}}
+if(!VIEW_ID){try{if(!localStorage.getItem('lousa-news-2026-12')){localStorage.setItem('lousa-news-2026-12','1');setTimeout(()=>toast('Novidades: passo a passo em equações, unidades, interativos, pôster e link para visualizar. Veja Ajuda › Novidades.',9000),1500)}}catch(e){}}
 $('#top .mark').style.cursor='pointer';$('#top .mark').title='Minhas apresentações';$('#top .mark').addEventListener('click',showHome);
 if(window.__LOUSA_FROM_FILE){FS.fromFile=true;FS.deckId=deck.id;FS.name=decodeURIComponent(location.pathname.split('/').pop()||'');setSaveState('Aberto de '+FS.name);toast('Arquivo antigo (.lousa.html) aberto. Use Ctrl+S para salvar no formato atual, .lousa.',7000)}
