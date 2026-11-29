@@ -118,6 +118,10 @@ function formatPanel(){
       :'<div class="sec"><div class="ih">Dados</div><textarea class="mono" rows="9" data-p="data" spellcheck="false" aria-label="Dados do gráfico">'+esc(e.data)+'</textarea>'+
       '<p class="hint">Primeira linha: nomes das séries (aceitam LaTeX). Primeira coluna: categorias (ou valores de X). Separe por tabulação, ponto e vírgula ou vírgula. Dá para colar direto do Planilhas ou do Excel.</p></div>');
   }
+  if(e.type==='media'&&e.kind==='embed'){
+    h+='<div class="sec"><div class="ih">Interativo</div><label class="lab">Link (GeoGebra, Desmos, PhET, Falstad)<input data-p="url" value="'+esc(e.url)+'"></label><label class="lab">Rótulo no editor<input data-p="title" value="'+esc(e.title)+'"></label><p class="hint">Clique duas vezes no cartão para testar aqui. Na apresentação ele já abre funcionando.</p></div>';
+    return h+linkSection(e);
+  }
   if(e.type==='media'){
     h+='<div class="sec"><div class="ih">'+(e.kind==='youtube'?'Vídeo do YouTube':e.kind==='audio'?'Áudio':'Vídeo')+'</div>'+(e.src&&!e.url?'<p class="hint">Arquivo do computador'+(e.src.indexOf('blob:')===0?' (só nesta sessão)':'')+'.</p>':'<label class="lab">Endereço<input data-p="url" value="'+esc(e.url)+'"></label>')+
       '<label class="lab">Rótulo no editor<input data-p="title" value="'+esc(e.title)+'"></label><div class="g2">'+fNum('start','Começar em (s)',e.start,' min="0"')+fNum('end','Terminar em (s, 0 = fim)',e.end,' min="0"')+'</div>'+

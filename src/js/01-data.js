@@ -30,7 +30,9 @@ function ensureFont(f){
 }
 function ensureAllFonts(){Object.keys(FONTS).forEach(ensureFont)}
 function ensureDeckFonts(d){let s;try{s=JSON.stringify(d||deck)}catch(e){return}Object.keys(FONTS).forEach(f=>{if(s.indexOf(f)>=0)ensureFont(f)})}
-const SIZES={'16:9':{w:1280,h:720,name:'Widescreen 16:9'},'16:10':{w:1280,h:800,name:'Widescreen 16:10'},'4:3':{w:960,h:720,name:'Padrão 4:3'},'A4':{w:1123,h:794,name:'A4 paisagem'}};
+const SIZES={'16:9':{w:1280,h:720,name:'Widescreen 16:9'},'16:10':{w:1280,h:800,name:'Widescreen 16:10'},'4:3':{w:960,h:720,name:'Padrão 4:3'},'A4':{w:1123,h:794,name:'A4 paisagem'},
+  'A0p':{w:2384,h:3370,name:'Pôster A0 retrato',mm:[841,1189]},'A0l':{w:3370,h:2384,name:'Pôster A0 paisagem',mm:[1189,841]},'A1p':{w:1684,h:2384,name:'Pôster A1 retrato',mm:[594,841]}};
+const sizeMM=()=>{const k=Object.keys(SIZES).find(k=>SIZES[k].mm&&SIZES[k].w===W&&SIZES[k].h===H);return k?SIZES[k].mm:null};
 
 const SHAPE_CATS=[
   ['Formas básicas',['rect','round','ellipse','triangle','rtriangle','diamond','pentagon','hexagon','octagon','parallelogram','trapezoid','plus','donut','can','heart','star','star6']],

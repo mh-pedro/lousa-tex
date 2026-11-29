@@ -11,7 +11,14 @@ function buildUnits(node,s){
       Array.from(tx.children).forEach(ch=>{if(ch.tagName==='UL'||ch.tagName==='OL')Array.from(ch.children).forEach(li=>parts.push(li));else parts.push(ch)});
       const real=parts.filter(p=>p.textContent.trim()||p.querySelector('svg'));
       if(real.length){real.forEach((p,k)=>units.push(Object.assign({},base,{nodes:k===0?[p,d.querySelector('.shp')]:[p],start:k===0?base.start:'click'})));return}}
-    units.push(Object.assign({},base,{nodes:[d]}))});
+    units.push(Object.assign({},base,{nodes:[d]}));pushSteps(e,d)});
+  /* passos dentro das equações (\pause, \uncover<n->, \alert<n>): cada passo é um clique */
+  const done=new Set(animOrder(s).map(e=>e.id));
+  function pushSteps(e,d){const n=boxSteps(e);for(let k=2;k<=n;k++){const st=Array.from(d.querySelectorAll('.mjx-st-'+k)),al=Array.from(d.querySelectorAll('.mjx-al-'+k));
+    if(st.length)units.push({kind:'in',fx:'fade',dur:.45,delay:0,start:'click',nodes:st,step:true});
+    if(al.length)units.push({kind:'alert',fx:'',dur:.3,delay:0,start:st.length?'with':'click',nodes:al,step:true});
+    const prev=Array.from(d.querySelectorAll('.mjx-al-'+(k-1)));if(prev.length)units.push({kind:'unalert',fx:'',dur:.3,delay:0,start:'with',nodes:prev,step:true})}}
+  readingOrder(s).forEach(e=>{if(done.has(e.id))return;const d=node.querySelector('[data-id="'+e.id+'"]');if(d)pushSteps(e,d)});
   return units;
 }
 function buildGroups(units){
@@ -35,9 +42,11 @@ function applyUnit(u,animate){
   u.nodes.forEach(n=>{if(!n)return;if(n.getAnimations)n.getAnimations().forEach(a=>a.cancel());
     if(u.kind==='in'){n.classList.remove('pa-hid');if(animate){const k=kf('in',u.fx);if(k)n.animate(k,{duration:u.dur*1000,easing:'cubic-bezier(.2,.7,.2,1)'})}}
     else if(u.kind==='out'){const k=animate&&kf('out',u.fx);if(k){const a=n.animate(k,{duration:u.dur*1000,easing:'ease-in',fill:'forwards'});a.onfinish=()=>{n.classList.add('pa-hid');a.cancel()}}else n.classList.add('pa-hid')}
+    else if(u.kind==='alert')n.classList.add('mjx-alert-on');
+    else if(u.kind==='unalert')n.classList.remove('mjx-alert-on');
     else if(u.kind==='emph'&&animate){const k=kf('emph',u.fx);if(k)n.animate(k,{duration:u.dur*1000,easing:'ease-in-out'})}});
 }
-function revertUnit(u){u.nodes.forEach(n=>{if(!n)return;if(n.getAnimations)n.getAnimations().forEach(a=>a.cancel());if(u.kind==='in')n.classList.add('pa-hid');else if(u.kind==='out')n.classList.remove('pa-hid')})}
+function revertUnit(u){u.nodes.forEach(n=>{if(!n)return;if(n.getAnimations)n.getAnimations().forEach(a=>a.cancel());if(u.kind==='in')n.classList.add('pa-hid');else if(u.kind==='out')n.classList.remove('pa-hid');else if(u.kind==='alert')n.classList.remove('mjx-alert-on');else if(u.kind==='unalert')n.classList.add('mjx-alert-on')})}
 function clearTimers(flush){P.timers.forEach(t=>{clearTimeout(t.id);if(flush)t.fn()});P.timers=[]}
 function runGroup(gi,animate){P.views.forEach(v=>{const g=v.groups[gi];if(!g)return;g.units.forEach(u=>{
   if(!animate||u.t0<=0)applyUnit(u,animate);else{const t={fn:()=>applyUnit(u,true)};t.id=setTimeout(()=>{P.timers=P.timers.filter(x=>x!==t);t.fn()},u.t0*1000);P.timers.push(t)}})})}
@@ -87,6 +96,7 @@ function morphIn(v,oldN,newN,oldS,newS){
     const dx=a.x-b.x,dy=a.y-b.y,sx=aw/(bw||1),sy=ah/(bh||1);
     const from='translate('+dx+'px,'+dy+'px) scale('+sx+','+sy+')';
     if(contentOf(oe)===contentOf(ne)){od.style.visibility='hidden';nd.animate([{transformOrigin:'0 0',transform:from},{transformOrigin:'0 0',transform:'none'}],{duration:dur,easing:ease})}
+    else if(ne.type==='box'&&od.querySelector('mjx-container')&&nd.querySelector('mjx-container')&&morphMath(od,nd,dur,ease)){}
     else{nd.animate([{transformOrigin:'0 0',transform:from,opacity:0},{transformOrigin:'0 0',transform:'none',opacity:1}],{duration:dur,easing:ease});
       od.animate([{transformOrigin:'0 0',transform:'none',opacity:1},{transformOrigin:'0 0',transform:'translate('+(-dx)+'px,'+(-dy)+'px) scale('+(1/sx)+','+(1/sy)+')',opacity:0}],{duration:dur,easing:ease,fill:'forwards'})}
   });
@@ -146,6 +156,7 @@ function endPres(){
   goto(P.i);
   if(hasInk)openModal('Manter as anotações?','<p class="hint">Você desenhou ou escreveu nos slides durante a apresentação. Se mantiver, elas viram desenhos e caixas de texto editáveis nos próprios slides.</p><div class="btns"><button type="button" class="btn" data-x="no">Descartar</button><button type="button" class="btn primary" data-x="yes">Manter nos slides</button></div>',
     {mount:b=>{b.querySelector('[data-x="no"]').onclick=closeModal;b.querySelector('[data-x="yes"]').onclick=()=>{closeModal();keepInk(ink)}}});
+  if(typeof VIEWER!=='undefined'&&VIEWER){const ov=$('#viewer');if(ov)ov.hidden=false}
 }
 function updatePresInfo(){
   updatePTools();

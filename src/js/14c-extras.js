@@ -62,8 +62,9 @@ function computePlan(){
 function plan(){if(!planCache)planCache=computePlan();return planCache}
 function xform(html,key){
   if(!html||html.indexOf('\\')<0)return html;
+  html=textUnitsPre(html);
   const pl=plan(),seg=pl.segs[key]||[];let si=0;
-  let out=html.replace(MATH_RE,m=>{const disp=m.startsWith('$$')||m.startsWith('\\[');if(!disp)return m;const sg=seg[si++];if(!sg)return m.replace(/\\label\{[^}]*\}/g,'');
+  let out=html.replace(MATH_RE,m=>{const disp=m.startsWith('$$')||m.startsWith('\\[');m=mathPre(m);if(!disp)return m;const sg=seg[si++];if(!sg)return m.replace(/\\label\{[^}]*\}/g,'');
     if(sg.auto)return m.replace(/(\$\$|\\\])$/,'\\tag{'+sg.auto+'}$1');
     let j=0;return m.replace(/\\label\{([^}]+)\}/g,()=>'\\tag{'+(sg.nums[j++]||'?')+'}')});
   out=out.replace(/\\eqref\{([^}]+)\}/g,(m,k)=>'('+(pl.labels[k]||'??')+')').replace(/\\ref\{([^}]+)\}/g,(m,k)=>String(pl.labels[k]||'??'));

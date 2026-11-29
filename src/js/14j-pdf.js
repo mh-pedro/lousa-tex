@@ -71,7 +71,7 @@ async function exportPdf(o){
   try{await loadScriptOnce(window.__JSPDF_URL||JSPDF_URL)}catch(e){toast('Não consegui carregar o gerador de PDF. Verifique a conexão.');return}
   await chain;if(window.mathReady)await window.mathReady;if(document.fonts&&document.fonts.ready)await document.fonts.ready;
   const fontCss=await deckFontCss();
-  const {jsPDF}=window.jspdf,PT=.75,scale=o.hi?3:2;
+  const mm=sizeMM(),{jsPDF}=window.jspdf,PT=mm?(mm[0]*72/25.4)/W:.75,scale=mm?(o.hi?4:3):(o.hi?3:2);
   const idx=deck.slides.map((s,i)=>i).filter(i=>o.skipped||!deck.slides[i].skip);
   if(!idx.length){toast('Não há slides para exportar.');return}
   const sw=W*PT,sh=H*PT,A4={w:595.28,h:841.89};

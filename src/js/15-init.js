@@ -105,11 +105,13 @@ updateTikzFonts();applyPrefsUI();applyPreamble();renderStage();rebuildThumbs();r
 saveDeckNow();addVersion('',false);
 window.mathReady.then(()=>{if(window.__mjFailed)toast('O MathJax não carregou. Verifique a conexão; o LaTeX aparece como texto.')});
 driveBoot();
-driveSyncOnStart();
+if(!VIEW_ID)driveSyncOnStart();
 /* fontes da web chegam depois do primeiro desenho: remede as caixas quando terminarem de carregar */
 if(document.fonts&&document.fonts.ready){const refit=()=>{if(!editId&&!P.on&&!drag)rerenderAll()};document.fonts.ready.then(refit);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',debounce(refit,400))}
 planSig=planSignature();
 setupLaunchQueue();
-if(standalone&&!window.__LOUSA_FROM_FILE&&!new URLSearchParams(location.search).get('state')){const h=location.hash;if(h==='#arquivos')showHome();else if(h!=='#editor'){if(prefs.homeSeen)showHome();else showLanding()}}
+if(VIEW_ID)startViewer();
+else if(standalone&&!window.__LOUSA_FROM_FILE&&!new URLSearchParams(location.search).get('state')){const h=location.hash;if(h==='#arquivos')showHome();else if(h!=='#editor'){if(prefs.homeSeen)showHome();else showLanding()}}
+if(!VIEW_ID&&/\/teste\/?$/.test(location.pathname)){try{if(!sessionStorage.getItem('lousa-beta-seen')){sessionStorage.setItem('lousa-beta-seen','1');setTimeout(()=>{if(!landingOn()&&!homeOn())betaGuide();else toast('Versão de teste: veja as novidades em Ajuda › Novidades da versão de teste.',9000)},1200)}}catch(e){}}
 $('#top .mark').style.cursor='pointer';$('#top .mark').title='Minhas apresentações';$('#top .mark').addEventListener('click',showHome);
 if(window.__LOUSA_FROM_FILE){FS.fromFile=true;FS.deckId=deck.id;FS.name=decodeURIComponent(location.pathname.split('/').pop()||'');setSaveState('Aberto de '+FS.name);toast('Arquivo antigo (.lousa.html) aberto. Use Ctrl+S para salvar no formato atual, .lousa.',7000)}

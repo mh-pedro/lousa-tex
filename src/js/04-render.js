@@ -263,12 +263,14 @@ function styleChart(d,e){
 function ytId(u){const m=String(u||'').match(/(?:youtu\.be\/|[?&]v=|embed\/|shorts\/)([\w-]{11})/);return m?m[1]:null}
 function mediaLabel(e){return e.title||((e.kind==='youtube'?'Vídeo do YouTube':e.kind==='audio'?'Áudio':'Vídeo')+(e.url?' · '+e.url.replace(/^https?:\/\//,'').slice(0,48):''))}
 function fillMedia(d,e){
+  if(e.kind==='embed'){fillEmbed(d,e);return}
   const id=e.kind==='youtube'?ytId(e.url):null,bg=id?' style="background-image:url(https://img.youtube.com/vi/'+id+'/hqdefault.jpg)"':'';
   d.querySelector('.mw').innerHTML='<div class="media-ph"'+bg+'><div class="play"><svg viewBox="0 0 20 20" fill="currentColor">'+
     (e.kind==='audio'?'<path d="M3.5 7.5h3l4-3.5v12l-4-3.5h-3z"/><path d="M13.5 6.5a5 5 0 0 1 0 7" stroke="currentColor" stroke-width="1.6" fill="none"/>':'<path d="M6.5 4.5l9 5.5-9 5.5z"/>')+
     '</svg></div><div class="cap">'+esc(mediaLabel(e))+'</div></div>';
 }
 function liveMedia(e){
+  if(e.kind==='embed')return liveEmbed(e);
   if(e.kind==='youtube'){
     const id=ytId(e.url);
     if(!standalone||!id){const a=document.createElement('a');a.className='medialink';a.href=e.url||'#';a.target='_blank';a.rel='noopener';a.textContent=id?'Abrir o vídeo no YouTube':'Vídeo sem link válido';return a}
