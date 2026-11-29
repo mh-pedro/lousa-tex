@@ -195,7 +195,7 @@ function stopRecording(){if(REC.rec&&REC.rec.state!=='inactive')REC.rec.stop()}
 function cssText(){return $$('style').map(s=>s.textContent).join('\n').replace(/@media print\{[\s\S]*?\}\s*\}/,'')}
 async function rasterize(node,w,h,scale){
   const clone=node.cloneNode(true);Object.assign(clone.style,{left:'0px',top:'0px',transform:'none',position:'absolute'});
-  clone.querySelectorAll('.h,.crz,.rrz,.tbar,.ghost').forEach(x=>x.remove());
+  clone.querySelectorAll('.h,.crz,.rrz,.tbar,.tdel,.tdlab,.bhover,.ghost').forEach(x=>x.remove());
   const t=deck.theme;
   const html='<div xmlns="http://www.w3.org/1999/xhtml" class="slide" style="position:relative;width:'+w+'px;height:'+h+'px;background:transparent;color:'+t.fg+';font-family:'+fontStack(t.bodyFont).replace(/"/g,"'")+';--accent:'+t.accent+'"><style><![CDATA['+cssText().replace(/\]\]>/g,'')+tikzFontCss()+']]></style>'+new XMLSerializer().serializeToString(clone)+'</div>';
   const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+Math.ceil(w*scale)+'" height="'+Math.ceil(h*scale)+'" viewBox="0 0 '+w+' '+h+'"><foreignObject x="0" y="0" width="'+w+'" height="'+h+'">'+html+'</foreignObject></svg>';

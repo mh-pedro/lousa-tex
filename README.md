@@ -150,7 +150,8 @@ Funções aceitas: `sin cos tan exp log ln sqrt abs`, hiperbólicas como `sinh`,
 **Tabelas:** clique na tabela para selecioná-la e clique de novo numa célula para escrever. Arraste ou use `Shift+clique` para selecionar várias células e mesclar. Dados copiados de uma planilha e colados no slide viram tabela.
 
 - **Selecionar linhas e colunas:** com a tabela selecionada aparecem barrinhas acima das colunas e à esquerda das linhas. Clique numa delas para selecionar a coluna ou a linha inteira, arraste para pegar várias, ou use o círculo do canto para selecionar tudo. Arrastar de uma célula que você está editando para outra também seleciona o trecho. `Shift+setas` aumenta a seleção.
-- **Bordas de cada lado:** com células selecionadas, o painel **Formatar** mostra a seção **Bordas**. Escolha cor, espessura e traço (contínuo, tracejado, pontilhado, duplo) e clique nos lados: todas, internas, externas, só em cima, embaixo, à esquerda, à direita, ou sem borda.
+- **Apagar linhas e colunas com o mouse:** selecione pela barrinha e clique no **×** vermelho, ou arraste a barrinha para fora da tabela (coluna para cima ou para baixo, linha para os lados) e solte.
+- **Bordas de cada lado:** com células selecionadas, o painel **Formatar** mostra a seção **Bordas**. Escolha cor, espessura e traço (contínuo, tracejado, pontilhado, duplo) e clique nos lados: todas, internas, externas, só em cima, embaixo, à esquerda, à direita, ou sem borda. Com o botão **Pintar bordas com clique**, cada clique numa borda pinta só aquela borda (arraste para pintar várias, `Alt+clique` apaga, `Esc` termina). A espessura e a cor gerais da tabela, no topo do painel, valem para todas as bordas.
 
 **Imagens:**
 

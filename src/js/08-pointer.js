@@ -53,7 +53,7 @@ function capture(ev,el){try{(el||stageWrap).setPointerCapture(ev.pointerId)}catc
 stageWrap.addEventListener('pointerdown',ev=>{
   if(ev.button!==0)return;closePop();
   const now=Date.now(),dbl=lastPD&&now-lastPD.t<450&&Math.hypot(ev.clientX-lastPD.x,ev.clientY-lastPD.y)<6;lastPD={t:now,x:ev.clientX,y:ev.clientY};
-  if(dbl){const dd=ev.target.closest('.el[data-id]');if(!(dd&&editId===dd.dataset.id&&ev.target.closest('.tx[contenteditable]'))&&frame.contains(ev.target)&&!ev.target.closest('.h,.tbar,.ug,.cbadge,.crz,.rrz')){lastPD=null;ev.preventDefault();handleDbl(ev);return}}
+  if(dbl){const dd=ev.target.closest('.el[data-id]');if(!(dd&&editId===dd.dataset.id&&ev.target.closest('.tx[contenteditable]'))&&frame.contains(ev.target)&&!ev.target.closest('.h,.tbar,.tdel,.ug,.cbadge,.crz,.rrz')){lastPD=null;ev.preventDefault();handleDbl(ev);return}}
   if(ev.pointerType==='touch'){clearTimeout(lpTimer);const x=ev.clientX,y=ev.clientY,tg=ev.target;lpTimer=setTimeout(()=>{if(!drag||!drag.moved){drag=null;stageContext({clientX:x,clientY:y,target:tg,preventDefault(){}})}},560)}
   const t=ev.target;
   if(t.closest('.cbadge')){openSide('comments');return}
@@ -61,6 +61,8 @@ stageWrap.addEventListener('pointerdown',ev=>{
   const ae=document.activeElement;
   const d=t.closest('.el[data-id]');const inFrame=d&&frame.contains(d);
   const e=inFrame?byId(d.dataset.id):null;
+  if(e&&e.type==='table'){const tdl=t.closest('.tdel');if(tdl){ev.preventDefault();ev.stopPropagation();tableOp(tdl.dataset.op);return}}
+  if(BRUSH){if(e&&e.type==='table'&&!e.locked){ev.preventDefault();if(editId)exitEdit();if(!(selIds.length===1&&selIds[0]===e.id))select([e.id]);drag={mode:'bbrush',e:e,moved:false,last:null};brushAt(e,ev,drag);capture(ev);return}setBrush(false)}
   if(e&&editId===e.id){
     if(t.closest('.tx[contenteditable]')){if(e.type==='table'&&editCell)drag={mode:'cellsText',e:e,start:{r:editCell.r,c:editCell.c},sx:ev.clientX,sy:ev.clientY,moved:false};return}
     if(e.type==='table'&&!t.closest('.h,.crz,.rrz,.tbar')){const c=cellAtPoint(e,ev.clientX,ev.clientY);if(c){ev.preventDefault();
@@ -138,6 +140,7 @@ function startDraw(ev,p){drag={mode:'draw',p0:p,p1:p,moved:false,pts:[[p.x,p.y]]
 /* ================= pointer move ================= */
 window.addEventListener('pointermove',ev=>{
   if(lpTimer&&drag&&Math.hypot(ev.clientX-(drag.sx||ev.clientX),ev.clientY-(drag.sy||ev.clientY))>8){clearTimeout(lpTimer);lpTimer=null}
+  if(BRUSH&&!drag)brushHover(ev);
   if(!drag)return;const p=toSlide(ev),g=drag;
   switch(g.mode){
     case 'pan':{g.moved=true;stageWrap.scrollLeft=g.sl-(ev.clientX-g.sx);stageWrap.scrollTop=g.st-(ev.clientY-g.sy);break}
@@ -225,6 +228,7 @@ window.addEventListener('pointermove',ev=>{
       const c=cellAtPoint(g.e,ev.clientX,ev.clientY);if(!c)return;if(c.r!==g.start.r||c.c!==g.start.c)g.moved=true;cellSel={r0:g.start.r,c0:g.start.c,r1:c.r,c1:c.c};if(g.fromText)try{getSelection().removeAllRanges()}catch(_){}markCells();break;
     }
     case 'cellbar':barDragMove(g,ev);break;
+    case 'bbrush':brushAt(g.e,ev,g);break;
     case 'cellsText':{const c=cellAtPoint(g.e,ev.clientX,ev.clientY);if(c&&(c.r!==g.start.r||c.c!==g.start.c)){exitEdit();try{getSelection().removeAllRanges()}catch(_){}
       g.mode='cells';g.moved=true;g.fromText=true;cellSel={r0:g.start.r,c0:g.start.c,r1:c.r,c1:c.c};markCells();try{stageWrap.setPointerCapture(ev.pointerId)}catch(_){}}break}
     case 'marquee':{
@@ -277,7 +281,8 @@ function endDrag(ev){
     case 'colrz':case 'rowrz':if(g.moved){refreshEl(g.e);commit()}break;
     case 'cells':
       if(!g.moved&&ev&&!ev.shiftKey){enterEdit(g.e,{x:ev.clientX,y:ev.clientY},g.start)}else cellsChanged();break;
-    case 'cellbar':cellsChanged();break;
+    case 'cellbar':barDragEnd(g);break;
+    case 'bbrush':commit();break;
     case 'cellsText':break;
     case 'marquee':renderToolbar();if(sideMode)renderSide();break;
     case 'guide':{

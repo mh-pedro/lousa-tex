@@ -166,7 +166,7 @@ function updateThumb(i){
   if(editId||masterMode)return;const b=thumbsEl.children[i];if(!b||!stageNode)return;const f=b.querySelector('.tframe');f.innerHTML='';f.appendChild(cleanClone(stageNode));
   if(gridView)renderGridView();
 }
-function cleanClone(n){const c=n.cloneNode(true);c.querySelectorAll('.h,.crz,.rrz,.tbar,.ghost').forEach(x=>x.remove());
+function cleanClone(n){const c=n.cloneNode(true);c.querySelectorAll('.h,.crz,.rrz,.tbar,.tdel,.tdlab,.bhover,.ghost').forEach(x=>x.remove());
   c.querySelectorAll('.sel,.single,.multi,.editing,.ph,.newempty,.cropping,.csel').forEach(x=>x.classList.remove('sel','single','multi','editing','ph','newempty','cropping','csel'));
   c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));c.querySelectorAll('[data-anim]').forEach(x=>x.removeAttribute('data-anim'));
   slide().els.forEach(e=>{if(e.link){const d=c.querySelector('[data-id="'+e.id+'"]');if(d)d.dataset.link=JSON.stringify(e.link)}});

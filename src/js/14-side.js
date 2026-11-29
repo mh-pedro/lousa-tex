@@ -95,7 +95,7 @@ function formatPanel(){
     h+='<div class="sec"><div class="ih">Tabela</div><div class="g2">'+fNum('size','Tamanho do texto',e.size,' min="6" max="200"')+fNum('pad','Margem das células',e.pad,' min="0" max="60"')+'</div>'+
       '<div class="row">'+fColor('borderColor','Bordas',e.borderColor||'muted')+fRange('borderW','Espessura',e.borderW,0,6,1)+'</div>'+
       '<div class="row">'+fColor('headerFill','Cabeçalho',e.headerFill||'accent')+'</div>'+fCheck('header','Primeira linha como cabeçalho',e.header)+fCheck('band','Linhas alternadas',e.band)+
-      '<div class="btns"><button type="button" class="btn small" data-act="tbOps">Linhas, colunas e mesclagem…</button></div></div>';
+      '<div class="btns"><button type="button" class="btn small" data-act="tbOps">Linhas, colunas e mesclagem…</button>'+(cellSel?'':'<button type="button" class="btn small'+(BRUSH?' on':'')+'" data-bbrush="1">'+esc(i18n(BRUSH?'Parar de pintar bordas':'Pintar bordas com clique'))+'</button>')+'</div>'+(BRUSH&&!cellSel?borderPanel(e):'')+'</div>';
     const cs=selectedCells(e);if(cellSel&&cs.length){const c0=e.cells[cs[0][0]][cs[0][1]];
       h+='<div class="sec"><div class="ih">'+(cs.length>1?cs.length+' células selecionadas':'Célula selecionada')+'</div><div class="row"><label class="lab" style="flex:none">Preenchimento<span class="colorrow"><input type="color" data-cp="fill" value="'+toHex(resolveColor(c0.fill||'bg'))+'"><button type="button" class="btn small" data-act="cellNoFill">Nenhum</button></span></label></div>'+
         '<div class="g2"><label class="lab">Horizontal<select data-cp="align">'+[['left','Esquerda'],['center','Centro'],['right','Direita'],['justify','Justificado']].map(o=>'<option value="'+o[0]+'"'+(c0.align===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
@@ -243,6 +243,7 @@ sideBody.addEventListener('input',ev=>{
     if(k==='stroke'&&!(propOf('strokeW')>0)&&e0().type!=='line'){setProp('strokeW',2,['box','image']);const r=sideBody.querySelector('[data-p="strokeW"]');if(r)r.value=2}
     if(k==='outline'&&!(propOf('outlineW')>0)){setProp('outlineW',1,['box']);const r=sideBody.querySelector('[data-p="outlineW"]');if(r)r.value=1}
     if(k==='borderColor'&&!(propOf('borderW')>0))setProp('borderW',1,['table']);
+    if(k==='borderW'||k==='borderColor')selEls().forEach(x=>{if(x.type==='table')clearBorderOverrides(x,k==='borderW'?'w':'c')});
     if((k==='x1'||k==='y1')&&e0().a1)e0().a1=null;if((k==='x2'||k==='y2')&&e0().a2)e0().a2=null;
     setProp(k,v,null);
     if(k==='locked'){markSel()}
@@ -267,7 +268,8 @@ sideBody.addEventListener('input',ev=>{
 const e0=()=>selEls()[0]||{};
 sideBody.addEventListener('click',ev=>{
   const fr=ev.target.closest('.fr');if(fr){gotoResult(+fr.dataset.i);return}
-  const bm=ev.target.closest('[data-bm]');if(bm){applyBorderPick(bm.dataset.bm);return}
+  const bm=ev.target.closest('[data-bm]');if(bm){if(BRUSH)setBrush(false);applyBorderPick(bm.dataset.bm);return}
+  if(ev.target.closest('[data-bbrush]')){setBrush(!BRUSH);return}
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const card=b.closest('[data-id]');const re=card&&byId(card.dataset.id);
   const cc=b.closest('[data-cid]'),cm=cc&&deck.comments.find(c=>c.id===cc.dataset.cid);
   switch(a){

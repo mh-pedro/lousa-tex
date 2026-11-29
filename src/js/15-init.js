@@ -63,7 +63,7 @@ document.addEventListener('keydown',ev=>{
     else if(mod&&lk==='a'){ev.preventDefault();deck.slides.forEach(s=>slideSel.add(s.id));markThumbs()}
     return;
   }
-  if(k==='Escape'){if(painter){stopPainter();return}if(cropId){exitCrop();return}if(tool){setTool(null);return}if(cellSel&&tbl()){cellSel=null;markCells();renderToolbar();return}if(selIds.length){select([]);return}return}
+  if(k==='Escape'){if(BRUSH){setBrush(false);return}if(painter){stopPainter();return}if(cropId){exitCrop();return}if(tool){setTool(null);return}if(cellSel&&tbl()){cellSel=null;markCells();renderToolbar();return}if(selIds.length){select([]);return}return}
   if(mod&&lk==='a'){ev.preventDefault();select(slide().els.map(e=>e.id));return}
   const els=selEls();
   if(k==='Tab'&&!mod&&!alt){const L=slide().els;if(!L.length)return;ev.preventDefault();const i=L.findIndex(e=>e.id===selIds[selIds.length-1]);
