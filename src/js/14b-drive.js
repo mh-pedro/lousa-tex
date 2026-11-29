@@ -8,13 +8,36 @@ const D={token:null,exp:0,tc:null,loaded:null,user:''};
 /* O acesso ao Drive dura cerca de 1 hora. Ele fica guardado neste navegador até expirar, para não pedir
    login a cada atualização da página. A permissão é só drive.file (arquivos criados ou abertos pelo app). */
 const DTOK='lousa-drive-token';
-try{const t=JSON.parse(localStorage.getItem(DTOK)||'null');if(t&&t.t&&+t.exp>Date.now()+60000){D.token=String(t.t);D.exp=+t.exp}else localStorage.removeItem(DTOK)}catch(e){}
+/* guarda em dois lugares: localStorage (vale para outras abas) e sessionStorage (vale para atualizar esta aba,
+   mesmo quando o localStorage está cheio de apresentações e versões antigas) */
+(function(){const read=st=>{try{const t=JSON.parse(st.getItem(DTOK)||'null');return t&&t.t&&+t.exp>Date.now()+60000?t:null}catch(e){return null}};
+  const t=read(localStorage)||read(sessionStorage);if(t){D.token=String(t.t);D.exp=+t.exp}})();
 /* diagnóstico (Ajuda › Sobre): o navegador deixa o site guardar dados? Sem isso o login não sobrevive à atualização */
 function storageOK(){try{const k='lousa-st-test';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}}
-function driveLoginInfo(){if(!driveOn())return 'não conectado';let kept=false;try{kept=!!localStorage.getItem(DTOK)}catch(e){}
-  const m=Math.max(0,Math.round((D.exp-Date.now())/60000));return kept?'guardado neste navegador, expira em '+m+' min':'só nesta aba (o navegador não deixou guardar)'}
+function driveLoginInfo(){if(!driveOn())return 'não conectado';let kept=false,tab=false;try{kept=!!localStorage.getItem(DTOK)}catch(e){}try{tab=!!sessionStorage.getItem(DTOK)}catch(e){}
+  const m=Math.max(0,Math.round((D.exp-Date.now())/60000));return kept?'guardado neste navegador, expira em '+m+' min':tab?'guardado nesta aba, expira em '+m+' min':'não guardado (o navegador não deixou)'}
+/* libera espaço no localStorage: miniaturas e versões de outras apresentações, e cópias locais de
+   apresentações que já estão salvas no Drive sem mudanças pendentes */
+function pruneStorage(){
+  let freed=0;const keep=deck&&deck.id,map=driveMap(),dirty=driveDirty();
+  try{for(let i=localStorage.length-1;i>=0;i--){const k=localStorage.key(i);if(!k)continue;let del=false;
+    if(k.indexOf(THUMB_KEY)===0&&k!==THUMB_KEY+keep)del=true;
+    else if(k.indexOf(KEY_VER)===0&&k!==KEY_VER+keep)del=true;
+    else if(k.indexOf(KEY_DECK)===0){const id=k.slice(KEY_DECK.length);if(id!==keep&&map[id]&&!dirty[map[id]])del=true}
+    if(del){freed+=(localStorage.getItem(k)||'').length;localStorage.removeItem(k)}}}catch(e){}
+  try{libSave(libList().filter(x=>x.id===keep||lsGet(KEY_DECK+x.id)))}catch(e){}
+  return freed;
+}
+function storageUsedMB(){let n=0;try{for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);n+=k.length+(localStorage.getItem(k)||'').length}}catch(e){}return (n*2/1048576).toFixed(1)}
 let storageWarned=false;
-function driveKeep(){if(D.token&&!storageOK()&&!storageWarned){storageWarned=true;setTimeout(()=>toast('Este navegador está bloqueando os dados do site, então o login não ficará guardado ao atualizar a página. No Brave: clique no ícone do leão na barra de endereço e permita cookies para este site.',14000),800)}try{if(D.token)localStorage.setItem(DTOK,JSON.stringify({t:D.token,exp:D.exp}));else localStorage.removeItem(DTOK)}catch(e){}}
+function driveKeep(){
+  const v=D.token?JSON.stringify({t:D.token,exp:D.exp}):null;
+  try{if(v)sessionStorage.setItem(DTOK,v);else sessionStorage.removeItem(DTOK)}catch(e){}
+  if(!v){try{localStorage.removeItem(DTOK)}catch(e){}return}
+  try{localStorage.setItem(DTOK,v);return}catch(e){}
+  pruneStorage();try{localStorage.setItem(DTOK,v);return}catch(e){}
+  if(!storageOK()&&!storageWarned){storageWarned=true;setTimeout(()=>toast('Este navegador está bloqueando os dados do site, então o login não ficará guardado ao atualizar a página. No Brave: clique no ícone do leão na barra de endereço e permita cookies para este site.',14000),800)}
+}
 const driveCfg=()=>DRIVE_DEFAULT.clientId?{clientId:String(DRIVE_DEFAULT.clientId).trim(),apiKey:String(DRIVE_DEFAULT.apiKey||'').trim(),appId:String(DRIVE_DEFAULT.appId||'').trim()}
   :{clientId:(prefs.driveClientId||'').trim(),apiKey:(prefs.driveApiKey||'').trim(),appId:(prefs.driveAppId||'').trim()};
 const driveHosted=()=>standalone&&/^https?:$/.test(location.protocol);
@@ -95,6 +118,7 @@ driveHook=()=>{const fid=driveIdOf();if(fid){drivePending=true;setDriveDirty(fid
 async function driveSyncOnStart(){
   /* carrega os scripts do Google antes, para a janela de login abrir na hora ao reconectar */
   if(driveHosted()&&driveReady()&&(D.token||driveIdOf()))driveLoad().catch(()=>{});
+  if(D.token)driveKeep();
   const fid=driveIdOf();if(!fid||!driveOn())return;
   try{const remote=await driveRemoteVer(fid),known=driveVers()[fid],dirty=!!driveDirty()[fid];
     /* mudanças locais pendentes: vão para o Drive (o salvamento automático sempre sobrescreve).

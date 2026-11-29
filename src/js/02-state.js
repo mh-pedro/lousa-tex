@@ -73,7 +73,7 @@ function saveDeckNow(){
   const data=deckJSON();
   for(let tries=0;tries<2;tries++){
     try{lsSet(KEY_DECK+deck.id,data);lsSet(KEY_CUR,deck.id);libTouch(deck);setSaveState(draftState());saveWarned=false;return true}
-    catch(e){const l=verList(deck.id).filter(v=>v.name);try{lsSet(KEY_VER+deck.id,JSON.stringify(l))}catch(e2){lsDel(KEY_VER+deck.id)}}
+    catch(e){if(typeof pruneStorage==='function')pruneStorage();const l=verList(deck.id).filter(v=>v.name);try{lsSet(KEY_VER+deck.id,JSON.stringify(l))}catch(e2){lsDel(KEY_VER+deck.id)}}
   }
   setSaveState('Não salvo');
   if(!saveWarned){toast('Sem espaço para salvar no navegador (imagens ou vídeos grandes). Use Arquivo › Baixar ou Copiar conteúdo.');saveWarned=true}
