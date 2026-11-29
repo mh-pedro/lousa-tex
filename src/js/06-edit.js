@@ -20,7 +20,7 @@ function enterEdit(e,where,cell){
   setTool(null,true);selIds=[e.id];editId=e.id;editCell=cell;cellSel=cell?{r0:cell.r,c0:cell.c,r1:cell.r,c1:cell.c}:null;
   const d=elDom(e),tx=txOf(e,cell);if(!d||!tx){editId=null;editCell=null;return}
   clearMath(tx);tx.innerHTML=(cell?e.cells[cell.r][cell.c].html:e.html)||'';tx.classList.add('tex2jax_ignore');
-  tx.contentEditable='true';tx.spellcheck=!!prefs.spell;tx.lang='pt-BR';d.classList.add('editing');markSel();
+  tx.contentEditable='true';tx.spellcheck=!!prefs.spell;tx.lang=LANG==='en'?'en':'pt-BR';d.classList.add('editing');markSel();
   tx.focus({preventScroll:true});
   let r=null;
   if(where&&where.x!=null){r=caretAt(where.x,where.y);if(r&&!tx.contains(r.startContainer))r=null}
@@ -54,7 +54,7 @@ function afterEditChange(){
   const e=editEl();if(!e)return;const tx=curTx(),d=elDom(e);fixFontTags(tx,e.size);
   if(e.type==='box'){fitBox(e,d,true);if(tx)tx.classList.toggle('ph',!!e.role&&!tx.textContent.length)}else fitTable(e,d,true);
   const s=getSelection();if(s.rangeCount)savedRange=s.getRangeAt(0).cloneRange();
-  schedulePreview();toolbarStateSoon();overlaySoon();
+  schedulePreview();toolbarStateSoon();overlaySoon();liveSaveSoon();
 }
 function exec(cmd,val){
   if(!restoreSel())return;

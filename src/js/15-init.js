@@ -1,5 +1,6 @@
 /* ================= keyboard ================= */
 document.addEventListener('keydown',ev=>{
+  if(ev.isComposing||ev.keyCode===229)return; /* acentos e teclados de outras línguas em composição */
   if(landingOn()){if(ev.key==='Escape'&&modal.hidden)showHome();return}
   if(homeOn()){if(ev.key==='Escape'&&modal.hidden&&!(ev.target.closest&&ev.target.closest('input')))hideHome();return}
   if(P.on){if(P.presenter&&ev.target.closest&&ev.target.closest('select'))return;presKey(ev);return}
@@ -13,7 +14,7 @@ document.addEventListener('keydown',ev=>{
   if(mod&&alt&&lk==='p'){ev.preventDefault();startPres(cur,true);return}
   if(alt&&(k==='/'||ev.code==='Slash')&&!mod){ev.preventDefault();cmdPalette();return}
   if(mod&&(k==='/'||ev.code==='Slash')){ev.preventDefault();openSide('keys');return}
-  if(mod&&lk==='s'){ev.preventDefault();commitSoon.flush();saveSoon.flush();if(driveIdOf()&&driveOn()){driveSave().then(()=>toast('Salvo no Google Drive.')).catch(driveErr)}else if(standalone)saveToFile(ev.shiftKey);else toast('Salvo automaticamente neste navegador.');return}
+  if(mod&&lk==='s'){ev.preventDefault();commitSoon.flush();saveSoon.flush();if(driveIdOf()&&!ev.shiftKey){if(driveOn())driveSave().then(()=>toast('Salvo no Google Drive.')).catch(driveErr);else driveReconnect()}else if(standalone)saveToFile(ev.shiftKey);else toast('Salvo automaticamente neste navegador.');return}
   if(mod&&lk==='o'){ev.preventDefault();openFileSmart();return}
   if(mod&&lk==='p'&&!alt){ev.preventDefault();if(standalone)printModal();else toast('Imprimir e PDF estão disponíveis na versão local.');return}
   if(mod&&alt&&ev.shiftKey&&lk==='h'){ev.preventDefault();versionsModal();return}
@@ -104,6 +105,9 @@ updateTikzFonts();applyPrefsUI();applyPreamble();renderStage();rebuildThumbs();r
 saveDeckNow();addVersion('',false);
 window.mathReady.then(()=>{if(window.__mjFailed)toast('O MathJax não carregou. Verifique a conexão; o LaTeX aparece como texto.')});
 driveBoot();
+driveSyncOnStart();
+/* fontes da web chegam depois do primeiro desenho: remede as caixas quando terminarem de carregar */
+if(document.fonts&&document.fonts.ready){const refit=()=>{if(!editId&&!P.on&&!drag)rerenderAll()};document.fonts.ready.then(refit);document.fonts.addEventListener&&document.fonts.addEventListener('loadingdone',debounce(refit,400))}
 planSig=planSignature();
 setupLaunchQueue();
 if(standalone&&!window.__LOUSA_FROM_FILE&&!new URLSearchParams(location.search).get('state')){const h=location.hash;if(h==='#arquivos')showHome();else if(h!=='#editor'){if(prefs.homeSeen)showHome();else showLanding()}}

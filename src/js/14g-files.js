@@ -22,12 +22,12 @@ async function openFromHandle(h){
   }catch(e){toast('Não consegui abrir o arquivo: '+(e.message||e))}
 }
 async function writeFile(h){
-  const data=JSON.stringify(deck);const w=await h.createWritable();await w.write(data);await w.close();
+  const data=deckJSON();const w=await h.createWritable();await w.write(data);await w.close();
 }
 async function saveToFile(saveAs){
-  if(editId)exitEdit();commitSoon.flush();
+  commitSoon.flush();
   const nm=(FS.name?FS.name.replace(/\.lousa\.html?$|\.html?$|\.lousa\.json$|\.json$/i,''):slug(deck.title)).replace(/\.lousa$/i,'')+'.lousa';
-  if(!fsApi()){saveFile(nm,JSON.stringify(deck),'application/json');return}
+  if(!fsApi()){saveFile(nm,deckJSON(),'application/json');return}
   let h=!saveAs&&fileLinked()&&!isOldHtml(FS.handle)?FS.handle:null;
   if(!h){try{h=await window.showSaveFilePicker({id:'lousa-arquivos',suggestedName:nm,types:SAVE_TYPES})}catch(e){return}}
   if(!await filePerm(h,true)){toast('Sem permissão para gravar nesse arquivo. Use Arquivo › Salvar como…');return}

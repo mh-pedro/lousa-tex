@@ -237,6 +237,11 @@ As apresentações salvas no computador usam o formato **`.lousa`**: um arquivo 
 
 Com o Drive configurado, aparecem **Arquivo › Google Drive › Conectar / Abrir / Salvar**. O login é a janela padrão do Google, e cada pessoa salva no próprio Drive. O programa só enxerga os arquivos que ele mesmo criou ou que você abrir pelo seletor do Google.
 
+**Salvamento automático no Drive.** Uma apresentação do Drive é salva sozinha alguns segundos depois de cada mudança, inclusive enquanto você digita (sem tirar você da caixa de texto). O canto superior direito mostra "Salvando no Drive…" e depois "Salvo no Drive".
+
+- **Login:** o acesso do Google dura cerca de 1 hora e fica guardado no navegador, então atualizar a página não pede login de novo. Quando expira, aparece "Drive desconectado · clique para reconectar"; as mudanças continuam guardadas no navegador e vão para o Drive assim que você reconecta (ou aperta Ctrl+S).
+- **Outro computador ou outra aba:** se o arquivo mudou no Drive depois que você o abriu, o salvamento pausa e pergunta qual versão manter. A versão da tela fica no Histórico de versões em qualquer caso. Ao abrir o editor, uma apresentação sem mudanças locais é atualizada sozinha com a versão mais nova do Drive.
+
 A configuração é gratuita e feita uma vez só pelo dono do site.
 
 <details>

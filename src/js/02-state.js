@@ -54,14 +54,23 @@ function addVersion(name,force){
   verSave(deck.id,l);
 }
 let saveWarned=false;
-function setSaveState(t){$('#saveState').textContent=t}
+function setSaveState(t){const el=$('#saveState');el.textContent=t;el.classList.toggle('warn',/^Drive desconectado/.test(t))}
 function draftState(){
-  if(typeof driveIdOf==='function'&&driveIdOf())return 'Salvando no Drive…';
+  if(typeof driveIdOf==='function'&&driveIdOf())return driveOn()?(drivePending?'Salvando no Drive…':'Salvo no Drive'):'Drive desconectado · clique para reconectar';
   if(typeof FS!=='undefined'&&FS.deckId===deck.id&&(FS.handle||FS.fromFile))return FS.canWrite?'Salvo em '+FS.name:'Aberto de '+FS.name+' · Ctrl+S salva';
   return 'Não salvo · Ctrl+S salva no computador';
 }
+/* JSON da apresentação incluindo o texto que está sendo digitado agora, sem sair da edição.
+   Os salvamentos automáticos (navegador, arquivo e Drive) usam esta versão para não interromper quem digita. */
+function deckJSON(){
+  const e=typeof editEl==='function'?editEl():null,tx=e&&typeof curTx==='function'?curTx():null;
+  if(!e||!tx)return JSON.stringify(deck);
+  const live=sanitizeHTML(tx.innerHTML),clean=isEmptyHTML(live)?'':live,c=editCell,old=c?e.cells[c.r][c.c].html:e.html;
+  if(c)e.cells[c.r][c.c].html=clean;else e.html=clean;
+  try{return JSON.stringify(deck)}finally{if(c)e.cells[c.r][c.c].html=old;else e.html=old}
+}
 function saveDeckNow(){
-  const data=JSON.stringify(deck);
+  const data=deckJSON();
   for(let tries=0;tries<2;tries++){
     try{lsSet(KEY_DECK+deck.id,data);lsSet(KEY_CUR,deck.id);libTouch(deck);setSaveState(draftState());saveWarned=false;return true}
     catch(e){const l=verList(deck.id).filter(v=>v.name);try{lsSet(KEY_VER+deck.id,JSON.stringify(l))}catch(e2){lsDel(KEY_VER+deck.id)}}
@@ -71,9 +80,20 @@ function saveDeckNow(){
   return false;
 }
 const saveSoon=debounce(()=>{if(saveDeckNow())addVersion()},700);
+/* enquanto digita: guarda o rascunho e dispara os salvamentos automáticos, sem criar passo de desfazer */
+const liveSaveSoon=debounce(()=>{if(!editId)return;saveDeckNow();driveHook();if(typeof fileSaveSoon==='function')fileSaveSoon()},1500);
+/* a mesma apresentação aberta em duas abas: avisa em vez de uma sobrescrever a outra em silêncio */
+let otherTabWarned=false;
+window.addEventListener('storage',ev=>{
+  if(!deck||ev.key!==KEY_DECK+deck.id||!ev.newValue||otherTabWarned)return;
+  otherTabWarned=true;
+  toast('Esta apresentação foi alterada em outra aba. Use só uma aba para não perder mudanças.',15000,{label:'Carregar a outra',fn:()=>{const d=loadDeckById(deck.id);if(d){openDeck(d,'Versão da outra aba carregada.');otherTabWarned=false}}});
+});
+window.addEventListener('pagehide',()=>{try{commitSoon.flush();saveSoon.flush();saveDeckNow()}catch(e){}});
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')try{commitSoon.flush();saveSoon.flush();saveDeckNow()}catch(e){}});
 
 /* ================= history ================= */
-let driveHook=()=>{};
+let driveHook=()=>{},drivePending=false;
 function commit(){
   commitSoon.cancel();const s=JSON.stringify(deck);if(hist[hi]===s)return;
   hist.length=hi+1;hist.push(s);if(hist.length>200)hist.shift();hi=hist.length-1;invalidatePlan();refreshPlanSoon();

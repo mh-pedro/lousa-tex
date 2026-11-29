@@ -123,9 +123,15 @@ function openFilePicker(mode){deckFileMode=mode||'open';$('#deckFile').click()}
 
 /* ================= export ================= */
 function htmlToLatex(html){
-  const d=document.createElement('div');d.innerHTML=html||'';
-  const escT=s=>{let out='',last=0;s.replace(MATH_RE,(m,off)=>{out+=escText(s.slice(last,off))+m;last=off+m.length;return m});return out+escText(s.slice(last))};
-  const escText=s=>s.replace(/\\/g,'\\textbackslash{}').replace(/([&%#_{}])/g,'\\$1').replace(/~/g,'\\textasciitilde{}').replace(/\^/g,'\\textasciicircum{}').replace(/\u00a0/g,'~');
+  const tp=document.createElement('template');tp.innerHTML=html||'';const d=tp.content;
+  /* fórmulas e comandos de citação passam sem escape; equações destacadas viram ambientes do LaTeX
+     (com \label ou numeração automática: equation; sem número: \[ \]) */
+  const RAW=new RegExp(MATH_RE.source+'|\\\\(?:cite|eqref|ref)\\{[^{}]*\\}','g');
+  const disp=m=>{let b=null;if(m.startsWith('$$'))b=m.slice(2,-2);else if(m.startsWith('\\['))b=m.slice(2,-2);if(b==null)return m;b=b.trim();
+    const num=/\\label\{/.test(b)||(deck.theme.eqAuto&&!/\\(notag|nonumber)\b/.test(b));b=b.replace(/\\(notag|nonumber)\b/g,'');
+    return num?'\n\\begin{equation}\n'+b+'\n\\end{equation}\n':'\n\\[\n'+b+'\n\\]\n'};
+  const escT=s=>{let out='',last=0;s.replace(RAW,(m,off)=>{out+=escText(s.slice(last,off))+disp(m);last=off+m.length;return m});return out+escText(s.slice(last))};
+  const escText=s=>s.replace(/\u2060/g,'').replace(/\\\$/g,'\u0001').replace(/\\/g,'\u0002').replace(/([&%#_{}$])/g,'\\$1').replace(/~/g,'\\textasciitilde{}').replace(/\^/g,'\\textasciicircum{}').replace(/\u00a0/g,'~').replace(/\u0001/g,'\\$').replace(/\u0002/g,'\\textbackslash{}');
   const walk=n=>{
     if(n.nodeType===3)return escT(n.nodeValue);if(n.nodeType!==1)return '';
     const inner=Array.from(n.childNodes).map(walk).join('');

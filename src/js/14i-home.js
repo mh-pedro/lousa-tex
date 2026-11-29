@@ -66,7 +66,10 @@ function renderHome(){
   $('#hmTrashSec').hidden=!driveOn();$('#hmTrash').innerHTML=trashHTML();const tb=home.querySelector('[data-hm="trash"]');tb.textContent=trashOpen?'Ocultar':'Mostrar';tb.setAttribute('aria-expanded',String(trashOpen));
   requestAnimationFrame(()=>fitThumbs(home));
 }
-function setRoute(h){try{if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h)}catch(e){}}
+function setRoute(h,push){try{if(location.hash!==h)history[push?'pushState':'replaceState'](null,'',location.pathname+location.search+h)}catch(e){}}
+/* botões Voltar e Avançar do navegador alternam entre a lista de apresentações e o editor */
+window.addEventListener('popstate',()=>{const h=location.hash;
+  if(h==='#arquivos'&&home.hidden&&landing.hidden&&!P.on)showHome();else if(h==='#editor'&&!home.hidden)hideHome()});
 function showHome(){
   if(editId)exitEdit(true);commitSoon.flush();saveSoon.flush();snapThumb();
   if(!landing.hidden)landing.hidden=true;
@@ -74,7 +77,7 @@ function showHome(){
   driveFiles=null;renderHome();
   if(driveOn())loadDriveFiles().then(renderHome);
 }
-function hideHome(){home.hidden=true;setRoute('#editor');fit();rerenderAll()}
+function hideHome(){home.hidden=true;setRoute('#editor',true);fit();rerenderAll()}
 async function homeLogin(){
   if(!driveHosted()){driveInfoModal();return}if(!driveReady()){driveSetupModal();return}
   try{await driveToken(true);driveFiles=null;renderHome();await loadDriveFiles();renderHome()}catch(e){driveErr(e)}
