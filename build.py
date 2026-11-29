@@ -11,6 +11,10 @@ body=_re.sub(r'<!--ART:([\w-]+)-->',_art,body)
 if os.path.exists(os.path.join(ART,'fontes.css')):
     css=css+'\n'+open(os.path.join(ART,'fontes.css')).read()
 js='\n'.join(open(f).read() for f in sorted(glob.glob(os.path.join(ROOT,'src/js/*.js'))))
+import time
+_src=glob.glob(os.path.join(ROOT,'src/**/*'),recursive=True)
+BUILD=time.strftime('%Y-%m-%d %H:%M',time.gmtime(max(os.path.getmtime(f) for f in _src)))+' UTC'
+js="const LOUSA_BUILD='"+BUILD+"';\n"+js
 FONTS='https://fonts.googleapis.com/css2?family=Fira+Sans:ital,wght@0,400;0,700;1,400;1,700&family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400;1,700&family=Lora:ital,wght@0,400;0,700;1,400;1,700&family=STIX+Two+Text:ital,wght@0,400;0,700;1,400;1,700&family=Source+Sans+3:ital,wght@0,400;0,700;1,400;1,700&family=Source+Serif+4:ital,wght@0,400;0,700;1,400;1,700&display=swap'
 MJ='https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg-full.js'
 def page(mj):

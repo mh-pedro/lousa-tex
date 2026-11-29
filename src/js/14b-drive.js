@@ -9,7 +9,12 @@ const D={token:null,exp:0,tc:null,loaded:null,user:''};
    login a cada atualização da página. A permissão é só drive.file (arquivos criados ou abertos pelo app). */
 const DTOK='lousa-drive-token';
 try{const t=JSON.parse(localStorage.getItem(DTOK)||'null');if(t&&t.t&&+t.exp>Date.now()+60000){D.token=String(t.t);D.exp=+t.exp}else localStorage.removeItem(DTOK)}catch(e){}
-function driveKeep(){try{if(D.token)localStorage.setItem(DTOK,JSON.stringify({t:D.token,exp:D.exp}));else localStorage.removeItem(DTOK)}catch(e){}}
+/* diagnóstico (Ajuda › Sobre): o navegador deixa o site guardar dados? Sem isso o login não sobrevive à atualização */
+function storageOK(){try{const k='lousa-st-test';localStorage.setItem(k,'1');const ok=localStorage.getItem(k)==='1';localStorage.removeItem(k);return ok}catch(e){return false}}
+function driveLoginInfo(){if(!driveOn())return 'não conectado';let kept=false;try{kept=!!localStorage.getItem(DTOK)}catch(e){}
+  const m=Math.max(0,Math.round((D.exp-Date.now())/60000));return kept?'guardado neste navegador, expira em '+m+' min':'só nesta aba (o navegador não deixou guardar)'}
+let storageWarned=false;
+function driveKeep(){if(D.token&&!storageOK()&&!storageWarned){storageWarned=true;setTimeout(()=>toast('Este navegador está bloqueando os dados do site, então o login não ficará guardado ao atualizar a página. No Brave: clique no ícone do leão na barra de endereço e permita cookies para este site.',14000),800)}try{if(D.token)localStorage.setItem(DTOK,JSON.stringify({t:D.token,exp:D.exp}));else localStorage.removeItem(DTOK)}catch(e){}}
 const driveCfg=()=>DRIVE_DEFAULT.clientId?{clientId:String(DRIVE_DEFAULT.clientId).trim(),apiKey:String(DRIVE_DEFAULT.apiKey||'').trim(),appId:String(DRIVE_DEFAULT.appId||'').trim()}
   :{clientId:(prefs.driveClientId||'').trim(),apiKey:(prefs.driveApiKey||'').trim(),appId:(prefs.driveAppId||'').trim()};
 const driveHosted=()=>standalone&&/^https?:$/.test(location.protocol);
