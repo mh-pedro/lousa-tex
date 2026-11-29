@@ -39,15 +39,24 @@ function openMenuBar(b){closePop();openMenu(MENUS[b.dataset.menu](),b);activeMen
 const PALETTE=['#000000','#3c4043','#5f6368','#9aa0a6','#dadce0','#f1f3f4','#ffffff','#b4532a','#c5221f','#e8710a','#f9ab00','#188038','#12858b','#1967d2','#7627bb','#a142f4',
   '#7f1d1d','#9a3412','#854d0e','#365314','#065f46','#0e7490','#1e3a8a','#581c87'];
 const TOKNAME={fg:'Texto do tema',title:'Títulos do tema',accent:'Destaque do tema',muted:'Texto secundário',bg:'Fundo do tema'};
+const RECENT_KEY='lousa-recent-colors';
+function recentColors(){try{const a=JSON.parse(localStorage.getItem(RECENT_KEY)||'[]');return Array.isArray(a)?a.filter(c=>/^#[0-9a-f]{6}$/i.test(c)).slice(0,8):[]}catch(e){return[]}}
+function addRecentColor(c){if(!/^#[0-9a-f]{6}$/i.test(c||''))return;c=c.toLowerCase();const a=[c].concat(recentColors().filter(x=>x!==c)).slice(0,8);try{localStorage.setItem(RECENT_KEY,JSON.stringify(a))}catch(e){}}
+document.addEventListener('change',e=>{const t=e.target;if(t&&t.matches&&t.matches('input[type=color]'))addRecentColor(t.value)},true);
 function colorPop(anchor,current,onPick,opts){
   opts=opts||{};const n=document.createElement('div');n.className='ppanel';
   const sw=(v,css,t)=>'<button type="button" class="swc" data-c="'+v+'" title="'+esc(t)+'" style="background:'+css+'"></button>';
+  const rec=recentColors(),drop=typeof window.EyeDropper==='function';
   n.innerHTML=(opts.none?'<button type="button" class="btn small cnone" data-c="">'+esc(opts.none)+'</button>':'')+
     '<div class="clab">Cores do tema</div><div class="swatches">'+['fg','title','accent','muted','bg'].map(t=>sw(t,resolveColor(t),TOKNAME[t])).join('')+'</div>'+
+    (rec.length?'<div class="clab">Recentes</div><div class="swatches crecent">'+rec.map(c=>sw(c,c,c)).join('')+'</div>':'')+
     '<div class="clab">Paleta</div><div class="swatches">'+PALETTE.map(c=>sw(c,c,c)).join('')+'</div>'+
-    '<label class="ccustom">Personalizada<input type="color" value="'+(current&&current!=='none'?toHex(resolveColor(current)):'#2a6dd4')+'"></label>';
-  n.addEventListener('click',ev=>{const b=ev.target.closest('[data-c]');if(!b)return;closePop();onPick(b.dataset.c||null)});
-  n.querySelector('input').addEventListener('change',ev=>onPick(ev.target.value));
+    '<div class="ccustom"><label>Personalizada <input type="color" value="'+(current&&current!=='none'?toHex(resolveColor(current)):'#2a6dd4')+'"></label>'+
+    (drop?'<button type="button" class="btn small cdrop" title="'+esc(i18n('Pegar uma cor de qualquer lugar da tela'))+'">'+esc(i18n('Conta-gotas'))+'</button>':'')+'</div>';
+  n.addEventListener('click',ev=>{if(ev.target.closest('.cdrop'))return;const b=ev.target.closest('[data-c]');if(!b)return;closePop();onPick(b.dataset.c||null)});
+  n.querySelector('input[type=color]').addEventListener('change',ev=>onPick(ev.target.value));
+  const db=n.querySelector('.cdrop');
+  if(db)db.addEventListener('click',async()=>{try{const r=await new window.EyeDropper().open();const c=toHex(r.sRGBHex);addRecentColor(c);closePop();onPick(c)}catch(e){}});
   openPopNode(n,anchor);
 }
 function shapeIcon(k){return '<svg viewBox="-2 -2 32 26"><path d="'+shapeD(k,28,20,0)+'" fill="none" stroke="currentColor" stroke-width="1.5"'+(EVENODD.has(k)?' fill-rule="evenodd"':'')+'/></svg>'}
