@@ -8,8 +8,9 @@ function renderStage(){
   overlay.innerHTML='<div class="gridbg"></div><div class="ugs"></div><div class="guide v"></div><div class="guide h2"></div><div class="cdots"></div><div class="cbs"></div>'+
     '<div class="gbox" hidden>'+GHANDLES+'</div><div class="mq" hidden></div><div class="eqms"></div><div class="axb" hidden></div><svg class="drawline" width="'+W+'" height="'+H+'" hidden><path stroke="#2a6dd4" stroke-width="2" stroke-dasharray="6 5" fill="none"/></svg>';
   frame.appendChild(overlay);
-  cellSel=null;selIds=selIds.filter(id=>byId(id));
-  fit();markSel();drawGrid();drawGuides();
+  const keepCS=cellSel;cellSel=null;selIds=selIds.filter(id=>byId(id));
+  if(keepCS&&selIds.length===1){const te=byId(selIds[0]);if(te&&te.type==='table'&&Math.max(keepCS.r0,keepCS.r1)<te.rows&&Math.max(keepCS.c0,keepCS.c1)<te.cols)cellSel=keepCS}
+  fit();markSel();if(cellSel)markCells();drawGrid();drawGuides();
   typeset([n]).then(()=>{if(stageNode===n){fitNode(n,s,true);drawOverlay()}});
   const nt=$('#notes');nt.disabled=masterMode;if(document.activeElement!==nt)nt.value=masterMode?'':(s.notes||'');
   $('#masterBar').hidden=!masterMode;
@@ -66,7 +67,7 @@ function markSel(){
   markCells();setAnimBadges();drawOverlay();
 }
 function markCells(){
-  if(!stageNode)return;stageNode.querySelectorAll('td.csel').forEach(td=>td.classList.remove('csel'));
+  if(!stageNode)return;stageNode.querySelectorAll('td.csel').forEach(td=>td.classList.remove('csel'));markBars();
   const e=selEls()[0];if(!e||e.type!=='table'||!cellSel||selIds.length!==1)return;const d=elDom(e);if(!d)return;
   const R=selRange(e);if(R.r0===R.r1&&R.c0===R.c1&&editCell)return;
   for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++){const td=d.querySelector('td[data-r="'+r+'"][data-c="'+c+'"]');if(td)td.classList.add('csel')}
@@ -165,7 +166,7 @@ function updateThumb(i){
   if(editId||masterMode)return;const b=thumbsEl.children[i];if(!b||!stageNode)return;const f=b.querySelector('.tframe');f.innerHTML='';f.appendChild(cleanClone(stageNode));
   if(gridView)renderGridView();
 }
-function cleanClone(n){const c=n.cloneNode(true);c.querySelectorAll('.h,.crz,.rrz,.ghost').forEach(x=>x.remove());
+function cleanClone(n){const c=n.cloneNode(true);c.querySelectorAll('.h,.crz,.rrz,.tbar,.ghost').forEach(x=>x.remove());
   c.querySelectorAll('.sel,.single,.multi,.editing,.ph,.newempty,.cropping,.csel').forEach(x=>x.classList.remove('sel','single','multi','editing','ph','newempty','cropping','csel'));
   c.querySelectorAll('[contenteditable]').forEach(x=>x.removeAttribute('contenteditable'));c.querySelectorAll('[data-anim]').forEach(x=>x.removeAttribute('data-anim'));
   slide().els.forEach(e=>{if(e.link){const d=c.querySelector('[data-id="'+e.id+'"]');if(d)d.dataset.link=JSON.stringify(e.link)}});

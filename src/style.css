@@ -641,3 +641,18 @@ body.viewer-mode #app,body.viewer-mode #home,body.viewer-mode #landing{visibilit
 #viewer h1{font:600 clamp(26px,4vw,42px)/1.15 'STIX Two Text',Georgia,serif;margin:8px 0 0}
 #viewer p{color:#b8c3bc;margin:0}#viewer .vw-b{display:flex;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:10px}
 #viewer .ld-logo{font-size:40px}
+/* tabelas: barras de seleção e bordas */
+.tbar{position:absolute;display:none;z-index:5;pointer-events:auto;background:rgba(127,127,127,.16);border:calc(1px * var(--inv)) solid rgba(127,127,127,.28);box-sizing:border-box;cursor:pointer}
+.tbar:hover{background:color-mix(in srgb,var(--sel) 35%,transparent);border-color:var(--sel)}
+.tbar.on{background:var(--sel);border-color:var(--sel)}
+.tbar.tcol{top:calc(-17px * var(--inv));height:calc(11px * var(--inv));border-radius:calc(3px * var(--inv)) calc(3px * var(--inv)) 0 0;cursor:s-resize}
+.tbar.trow{left:calc(-17px * var(--inv));width:calc(11px * var(--inv));border-radius:calc(3px * var(--inv)) 0 0 calc(3px * var(--inv));cursor:e-resize}
+.tbar.tall{left:calc(-17px * var(--inv));top:calc(-17px * var(--inv));width:calc(11px * var(--inv));height:calc(11px * var(--inv));border-radius:50%}
+#frame .el.table.sel.single .tbar,#frame .el.table.editing .tbar{display:block}
+#frame .el.table.locked .tbar{display:none!important}
+.ih2{font:600 11px var(--ui);color:var(--muted);margin:12px 0 6px}
+.bgrid{display:grid;grid-template-columns:repeat(5,34px);gap:5px}
+.bbtn{height:30px;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--fg);cursor:pointer;display:grid;place-items:center;padding:0}
+.bbtn:hover{border-color:var(--sel)}
+.bbtn.on{border-color:var(--sel);background:color-mix(in srgb,var(--sel) 14%,var(--panel));color:var(--sel)}
+.bprow{flex-wrap:wrap;margin-top:8px}

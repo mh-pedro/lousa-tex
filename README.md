@@ -149,6 +149,9 @@ Funções aceitas: `sin cos tan exp log ln sqrt abs`, hiperbólicas como `sinh`,
 
 **Tabelas:** clique na tabela para selecioná-la e clique de novo numa célula para escrever. Arraste ou use `Shift+clique` para selecionar várias células e mesclar. Dados copiados de uma planilha e colados no slide viram tabela.
 
+- **Selecionar linhas e colunas:** com a tabela selecionada aparecem barrinhas acima das colunas e à esquerda das linhas. Clique numa delas para selecionar a coluna ou a linha inteira, arraste para pegar várias, ou use o círculo do canto para selecionar tudo. Arrastar de uma célula que você está editando para outra também seleciona o trecho. `Shift+setas` aumenta a seleção.
+- **Bordas de cada lado:** com células selecionadas, o painel **Formatar** mostra a seção **Bordas**. Escolha cor, espessura e traço (contínuo, tracejado, pontilhado, duplo) e clique nos lados: todas, internas, externas, só em cima, embaixo, à esquerda, à direita, ou sem borda.
+
 **Imagens:**
 
 - Cole com `Ctrl+V` (de sites, de outros editores de slides, de prints de tela), arraste de outra aba ou do computador, ou use **Inserir › Imagem**.

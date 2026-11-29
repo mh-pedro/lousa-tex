@@ -99,7 +99,7 @@ function formatPanel(){
     const cs=selectedCells(e);if(cellSel&&cs.length){const c0=e.cells[cs[0][0]][cs[0][1]];
       h+='<div class="sec"><div class="ih">'+(cs.length>1?cs.length+' células selecionadas':'Célula selecionada')+'</div><div class="row"><label class="lab" style="flex:none">Preenchimento<span class="colorrow"><input type="color" data-cp="fill" value="'+toHex(resolveColor(c0.fill||'bg'))+'"><button type="button" class="btn small" data-act="cellNoFill">Nenhum</button></span></label></div>'+
         '<div class="g2"><label class="lab">Horizontal<select data-cp="align">'+[['left','Esquerda'],['center','Centro'],['right','Direita'],['justify','Justificado']].map(o=>'<option value="'+o[0]+'"'+(c0.align===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label>'+
-        '<label class="lab">Vertical<select data-cp="valign">'+[['top','Em cima'],['middle','No meio'],['bottom','Embaixo']].map(o=>'<option value="'+o[0]+'"'+(c0.valign===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div></div>'}
+        '<label class="lab">Vertical<select data-cp="valign">'+[['top','Em cima'],['middle','No meio'],['bottom','Embaixo']].map(o=>'<option value="'+o[0]+'"'+(c0.valign===o[0]?' selected':'')+'>'+o[1]+'</option>').join('')+'</select></label></div>'+borderPanel(e)+'</div>'}
   }
   if(e.type==='tikz')h+=tikzPanel(e);
   if(e.type==='ink'){
@@ -249,6 +249,7 @@ sideBody.addEventListener('input',ev=>{
     if(['shape','kind','mask','fit'].includes(k)||t.type==='checkbox'&&['header','band'].includes(k))renderSide();
     if(k==='url'||k==='title')selEls().forEach(e=>{if(e.type==='media')refreshEl(e)});
   }else if(t.dataset.cp){setCellProp(t.dataset.cp,t.value)}
+  else if(t.dataset.bp){borderPickInput(t)}
   else if(t.dataset.ink){selEls().forEach(x=>{if(x.type!=='ink')return;if(t.dataset.ink==='color')x.strokes.forEach(s=>{s.c=t.value});else{if(!INKW.has(x))INKW.set(x,x.strokes.map(s=>s.w));const w0=INKW.get(x);x.strokes.forEach((s,i)=>{s.w=+(w0[i]*parseFloat(t.value)).toFixed(2)})}restyle(x)});commitSoon();thumbSoon()}
   else if(t.dataset.th){deck.theme[t.dataset.th]=t.type==='checkbox'?(t.dataset.on?(t.checked?t.dataset.on:'none'):t.checked):t.value;invalidatePlan();rerenderSoon();commitSoon();if(t.dataset.th==='showNumbers'||t.dataset.th==='numBgOn')renderSide()}
   else if(t.dataset.tk){const e=selEls()[0];if(!e||e.type!=='tikz')return;const k=t.dataset.tk;e[k]=t.type==='checkbox'?t.checked:t.value;if(k==='themeInk')restyle(e);commitSoon()}
@@ -266,6 +267,7 @@ sideBody.addEventListener('input',ev=>{
 const e0=()=>selEls()[0]||{};
 sideBody.addEventListener('click',ev=>{
   const fr=ev.target.closest('.fr');if(fr){gotoResult(+fr.dataset.i);return}
+  const bm=ev.target.closest('[data-bm]');if(bm){applyBorderPick(bm.dataset.bm);return}
   const b=ev.target.closest('[data-act]');if(!b)return;const a=b.dataset.act;const card=b.closest('[data-id]');const re=card&&byId(card.dataset.id);
   const cc=b.closest('[data-cid]'),cm=cc&&deck.comments.find(c=>c.id===cc.dataset.cid);
   switch(a){

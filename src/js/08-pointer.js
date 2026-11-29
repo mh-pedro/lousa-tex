@@ -53,7 +53,7 @@ function capture(ev,el){try{(el||stageWrap).setPointerCapture(ev.pointerId)}catc
 stageWrap.addEventListener('pointerdown',ev=>{
   if(ev.button!==0)return;closePop();
   const now=Date.now(),dbl=lastPD&&now-lastPD.t<450&&Math.hypot(ev.clientX-lastPD.x,ev.clientY-lastPD.y)<6;lastPD={t:now,x:ev.clientX,y:ev.clientY};
-  if(dbl){const dd=ev.target.closest('.el[data-id]');if(!(dd&&editId===dd.dataset.id&&ev.target.closest('.tx[contenteditable]'))&&frame.contains(ev.target)&&!ev.target.closest('.h,.ug,.cbadge,.crz,.rrz')){lastPD=null;ev.preventDefault();handleDbl(ev);return}}
+  if(dbl){const dd=ev.target.closest('.el[data-id]');if(!(dd&&editId===dd.dataset.id&&ev.target.closest('.tx[contenteditable]'))&&frame.contains(ev.target)&&!ev.target.closest('.h,.tbar,.ug,.cbadge,.crz,.rrz')){lastPD=null;ev.preventDefault();handleDbl(ev);return}}
   if(ev.pointerType==='touch'){clearTimeout(lpTimer);const x=ev.clientX,y=ev.clientY,tg=ev.target;lpTimer=setTimeout(()=>{if(!drag||!drag.moved){drag=null;stageContext({clientX:x,clientY:y,target:tg,preventDefault(){}})}},560)}
   const t=ev.target;
   if(t.closest('.cbadge')){openSide('comments');return}
@@ -62,10 +62,10 @@ stageWrap.addEventListener('pointerdown',ev=>{
   const d=t.closest('.el[data-id]');const inFrame=d&&frame.contains(d);
   const e=inFrame?byId(d.dataset.id):null;
   if(e&&editId===e.id){
-    if(t.closest('.tx[contenteditable]'))return;
-    if(e.type==='table'&&!t.closest('.h,.crz,.rrz')){const c=cellAtPoint(e,ev.clientX,ev.clientY);if(c){ev.preventDefault();
+    if(t.closest('.tx[contenteditable]')){if(e.type==='table'&&editCell)drag={mode:'cellsText',e:e,start:{r:editCell.r,c:editCell.c},sx:ev.clientX,sy:ev.clientY,moved:false};return}
+    if(e.type==='table'&&!t.closest('.h,.crz,.rrz,.tbar')){const c=cellAtPoint(e,ev.clientX,ev.clientY);if(c){ev.preventDefault();
       if(ev.shiftKey&&editCell){const a0=editCell;exitEdit();cellSel={r0:a0.r,c0:a0.c,r1:c.r,c1:c.c};markCells();renderToolbar();return}
-      exitEdit();enterEdit(e,{x:ev.clientX,y:ev.clientY},c);return}}
+      exitEdit();cellSel={r0:c.r,c0:c.c,r1:c.r,c1:c.c};markCells();drag={mode:'cells',e:e,start:c,sx:ev.clientX,sy:ev.clientY,moved:false};capture(ev);return}}
     if(!t.closest('.h,.crz,.rrz')&&!nearEdge(d,ev)&&e.type==='box'){ev.preventDefault();const tx=d.querySelector('.tx');tx.focus();const r=placeEnd(tx),s=getSelection();s.removeAllRanges();s.addRange(r);return}
   }
   if(ae&&ae!==document.body&&!(editId&&ae.closest&&ae.closest('.tx')))ae.blur();
@@ -74,6 +74,7 @@ stageWrap.addEventListener('pointerdown',ev=>{
   if(painter){if(e){applyPainter(e)}else stopPainter();ev.preventDefault();return}
   if(tool){startDraw(ev,p);return}
   if(e){
+    const tbb=t.closest('.tbar');if(tbb&&e.type==='table'){startBarDrag(ev,e,d,tbb);return}
     const rz=t.closest('.crz,.rrz');if(rz&&e.type==='table'&&!e.locked){if(editId)exitEdit();startTableResize(ev,e,d,rz);return}
     const h=t.closest('.h');
     if(h&&!e.locked){if(editId&&editId!==e.id)exitEdit();startHandle(ev,e,d,h.dataset.dir,p);return}
@@ -84,7 +85,7 @@ stageWrap.addEventListener('pointerdown',ev=>{
     const dupKey=ev.ctrlKey||ev.metaKey;
     if(dupKey){if(!was)select(Array.from(new Set(selIds.concat(members))));if(e.locked){ev.preventDefault();return}startMove(ev,p,id,false,false);drag.dup=true;drag.toggleOff=was?members:null;return}
     if(ev.shiftKey){
-      if(e.type==='table'&&wasOnly&&ev.shiftKey){const c=cellAtPoint(e,ev.clientX,ev.clientY);if(c){if(!cellSel)cellSel={r0:c.r,c0:c.c,r1:c.r,c1:c.c};else{cellSel.r1=c.r;cellSel.c1=c.c}markCells();renderToolbar();ev.preventDefault();return}}
+      if(e.type==='table'&&wasOnly&&ev.shiftKey){const c=cellAtPoint(e,ev.clientX,ev.clientY);if(c){if(!cellSel)cellSel={r0:c.r,c0:c.c,r1:c.r,c1:c.c};else{cellSel.r1=c.r;cellSel.c1=c.c}cellsChanged();ev.preventDefault();return}}
       const add=!was;select(add?Array.from(new Set(selIds.concat(members))):selIds.filter(x=>!members.includes(x)));if(!add)return;
     }else if(e.type==='table'&&wasOnly&&!nearEdge(d,ev)){
       const c=cellAtPoint(e,ev.clientX,ev.clientY);if(c){cellSel={r0:c.r,c0:c.c,r1:c.r,c1:c.c};markCells();renderToolbar();drag={mode:'cells',e:e,start:c,sx:ev.clientX,sy:ev.clientY,moved:false};capture(ev);return}
@@ -221,8 +222,11 @@ window.addEventListener('pointermove',ev=>{
       g.moved=true;const e=g.e,v=Math.max(20,Math.round(g.h0+(ev.clientY-g.sy)/scale));e.rowH[g.i]=v;const tr=g.d.querySelectorAll('tr')[g.i];if(tr)tr.style.height=v+'px';fitTable(e,g.d,true);overlaySoon();break;
     }
     case 'cells':{
-      const c=cellAtPoint(g.e,ev.clientX,ev.clientY);if(!c)return;if(c.r!==g.start.r||c.c!==g.start.c)g.moved=true;cellSel={r0:g.start.r,c0:g.start.c,r1:c.r,c1:c.c};markCells();break;
+      const c=cellAtPoint(g.e,ev.clientX,ev.clientY);if(!c)return;if(c.r!==g.start.r||c.c!==g.start.c)g.moved=true;cellSel={r0:g.start.r,c0:g.start.c,r1:c.r,c1:c.c};if(g.fromText)try{getSelection().removeAllRanges()}catch(_){}markCells();break;
     }
+    case 'cellbar':barDragMove(g,ev);break;
+    case 'cellsText':{const c=cellAtPoint(g.e,ev.clientX,ev.clientY);if(c&&(c.r!==g.start.r||c.c!==g.start.c)){exitEdit();try{getSelection().removeAllRanges()}catch(_){}
+      g.mode='cells';g.moved=true;g.fromText=true;cellSel={r0:g.start.r,c0:g.start.c,r1:c.r,c1:c.c};markCells();try{stageWrap.setPointerCapture(ev.pointerId)}catch(_){}}break}
     case 'marquee':{
       g.moved=true;const r=rectFrom(g.p0,p),mq=overlay.querySelector('.mq');mq.hidden=false;mq.classList.remove('draw');
       Object.assign(mq.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'});
@@ -272,7 +276,9 @@ function endDrag(ev){
       if(g.moved){if(g.e&&(g.e.type==='box'||g.e.type==='table'))fitEl(g.e,g.d,true);if(g.e&&g.e.type==='chart')restyle(g.e);commit();thumbSoon()}break;
     case 'colrz':case 'rowrz':if(g.moved){refreshEl(g.e);commit()}break;
     case 'cells':
-      if(!g.moved&&ev&&!ev.shiftKey){enterEdit(g.e,{x:ev.clientX,y:ev.clientY},g.start)}else renderToolbar();break;
+      if(!g.moved&&ev&&!ev.shiftKey){enterEdit(g.e,{x:ev.clientX,y:ev.clientY},g.start)}else cellsChanged();break;
+    case 'cellbar':cellsChanged();break;
+    case 'cellsText':break;
     case 'marquee':renderToolbar();if(sideMode)renderSide();break;
     case 'guide':{
       const v=deck.guides[g.axis][g.i],lim=g.axis==='h'?H:W;

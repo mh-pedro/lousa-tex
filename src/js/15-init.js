@@ -76,6 +76,7 @@ document.addEventListener('keydown',ev=>{
     if(mod&&alt&&'kjbwiq'.includes(lk)&&lk){ev.preventDefault();const f=ev.shiftKey?1.01:1.1,m={k:[f,f],j:[1/f,1/f],b:[f,1],w:[1/f,1],i:[1,f],q:[1,1/f]}[lk];scaleSel(m[0],m[1]);return}
     if(mod&&(k==='ArrowUp'||k==='ArrowDown')){ev.preventDefault();order(k==='ArrowUp'?(ev.shiftKey?'front':'forward'):(ev.shiftKey?'back':'backward'));return}
     if(mod&&(lk==='b'||lk==='i'||lk==='u')){ev.preventDefault();textCmd({b:'bold',i:'italic',u:'underline'}[lk]);return}
+    if(k.indexOf('Arrow')===0&&!alt&&!mod&&tableArrow(k,ev.shiftKey)){ev.preventDefault();return}
     if(k.indexOf('Arrow')===0){ev.preventDefault();const st=ev.shiftKey?10:1;nudge(k==='ArrowLeft'?-st:k==='ArrowRight'?st:0,k==='ArrowUp'?-st:k==='ArrowDown'?st:0);return}
     const one=els.length===1?els[0]:null;
     if(k==='Enter'&&one){ev.preventDefault();if(one.type==='box')enterEdit(one,'end');else if(one.type==='table')enterEdit(one,'end',cellSel?{r:Math.min(cellSel.r0,cellSel.r1),c:Math.min(cellSel.c0,cellSel.c1)}:null);else if(one.type==='image')enterCrop(one);return}

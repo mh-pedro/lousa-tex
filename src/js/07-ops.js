@@ -157,19 +157,6 @@ function tableOp(op){
 }
 function setCellProp(k,v){const e=tbl();if(!e)return;if(editId&&editCell){const keep=editCell;exitEdit(true);cellSel={r0:keep.r,c0:keep.c,r1:keep.r,c1:keep.c}}
   selectedCells(e).forEach(([r,c])=>{e.cells[r][c][k]=v});refreshEl(e);commit();renderToolbarSoon()}
-function setCellBorders(mode){
-  const e=tbl();if(!e)return;if(editId&&editCell){const k=editCell;exitEdit(true);cellSel={r0:k.r,c0:k.c,r1:k.r,c1:k.c}}
-  const R=selRange(e),inR=(r,c)=>r>=R.r0&&r<=R.r1&&c>=R.c0&&c<=R.c1;
-  const setSide=(r,c,k,v)=>{const a=anchorOf(e,r,c),x=e.cells[a[0]][a[1]];x.bd=x.bd||{t:true,r:true,b:true,l:true};x.bd[k]=v};
-  for(let r=R.r0;r<=R.r1;r++)for(let c=R.c0;c<=R.c1;c++){
-    const edge={t:r===R.r0,b:r===R.r1,l:c===R.c0,r:c===R.c1};
-    ['t','b','l','r'].forEach(k=>{let v=mode==='all'?true:mode==='none'?false:mode==='outer'?edge[k]:!edge[k];
-      if(mode==='inner'&&edge[k])return;if(mode==='outer'&&!edge[k])v=false;
-      setSide(r,c,k,v);
-      const nb={t:[r-1,c,'b'],b:[r+1,c,'t'],l:[r,c-1,'r'],r:[r,c+1,'l']}[k];
-      if(nb[0]>=0&&nb[0]<e.rows&&nb[1]>=0&&nb[1]<e.cols&&!inR(nb[0],nb[1]))setSide(nb[0],nb[1],nb[2],v)})}
-  refreshEl(e);commit();
-}
 function moveCell(dir){
   const e=editEl();if(!e||e.type!=='table'||!editCell)return;let r=editCell.r,c=editCell.c;
   const vis=[];for(let rr=0;rr<e.rows;rr++)for(let cc=0;cc<e.cols;cc++)if(!e.cells[rr][cc].hide)vis.push([rr,cc]);
