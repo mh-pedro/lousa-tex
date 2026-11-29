@@ -70,6 +70,7 @@ function deckJSON(){
   try{return JSON.stringify(deck)}finally{if(c)e.cells[c.r][c.c].html=old;else e.html=old}
 }
 function saveDeckNow(){
+  if(typeof VIEWER!=='undefined'&&VIEWER)return true;
   const data=deckJSON();
   for(let tries=0;tries<2;tries++){
     try{lsSet(KEY_DECK+deck.id,data);lsSet(KEY_CUR,deck.id);libTouch(deck);setSaveState(draftState());saveWarned=false;return true}

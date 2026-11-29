@@ -123,6 +123,17 @@ Clique duas vezes no diagrama para abrir o código no painel lateral. Edite e ap
 - **"Desenhar o preto com a cor do texto"** faz o diagrama acompanhar o tema (útil em fundo escuro).
 - Bibliotecas TikZ (`arrows.meta`, `calc`, `decorations.pathmorphing`…) vão no campo **Bibliotecas**.
 
+### Unidades e constantes físicas
+
+| Você digita | Resultado |
+|---|---|
+| `\qty{3e8}{m/s}` | 3 × 10⁸ m/s |
+| `\num{6.022e23}` | 6,022 × 10²³ |
+| `\unit{kg m^2 s^-2}` | kg m² s⁻² |
+| `\const{hbar}` / `\constval{hbar}` | o símbolo ħ / o valor com unidade (CODATA 2022) |
+
+A lista completa está em **Inserir › Unidades e constantes físicas**.
+
 ---
 
 ## Gráficos, tabelas e imagens
@@ -174,6 +185,24 @@ modificada em \eqref{eq:disp} implica...
   2. Mude posições, tamanhos ou textos no slide novo.
   3. Escolha a transição **Transformar**. Os elementos correspondentes deslizam de um slide para o outro.
 
+### Dedução passo a passo dentro da equação
+
+Escreva `\pause` onde a conta deve parar. Ao apresentar, cada parte aparece em um clique:
+
+```latex
+$$\begin{aligned} F &= ma \pause \\ &= m\,\dot v \end{aligned}$$
+```
+
+Também funcionam `\uncover<2->{…}`, `\only<3>{…}` e `\alert<2>{…}` (destaca um termo naquele passo), como no Beamer.
+
+### Transformação de equações
+
+Duplique um slide, mude a equação e escolha a transição **Transformar**: os símbolos em comum deslizam até a nova posição.
+
+### Interativos (GeoGebra, Desmos, PhET, Falstad)
+
+**Inserir › Interativo** coloca uma simulação no slide. No editor aparece um cartão (duplo clique para testar); na apresentação, ela funciona de verdade (precisa de internet).
+
 ---
 
 ## Apresentando
@@ -209,7 +238,11 @@ As anotações feitas durante a apresentação podem ser salvas nos slides ao te
 ## Salvar, abrir e exportar
 
 | Ação | Onde |
-|---|---|
+|### Pôster e banner
+
+**Arquivo › Novo pôster** cria um pôster pronto (faixa de título e seis blocos) em **banner 90 × 120 cm** (retrato ou paisagem), **A0** ou **A1**. O PDF sai no tamanho real de impressão.
+
+---|---|
 | Salvar no navegador | Automático, enquanto você edita |
 | Salvar no computador | **Arquivo › Salvar no computador** (`Ctrl+S`): gera `nome.lousa` |
 | Salvar como | **Arquivo › Salvar como…** (`Ctrl+Shift+S`) |
@@ -275,6 +308,10 @@ window.LOUSA_CONFIG = {
 Esses valores não são senhas: ficam visíveis no site, e a proteção vem da restrição ao endereço. Enquanto o app estiver em teste no Google Cloud, só os usuários de teste conseguem conectar.
 
 </details>
+
+### Link para visualizar
+
+**Arquivo › Link para visualizar…** salva a apresentação no seu Drive e gera um link que qualquer pessoa abre para assistir, sem login e sem poder editar.
 
 ---
 

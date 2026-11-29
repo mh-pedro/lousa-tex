@@ -273,7 +273,8 @@ const exportItems=()=>[{label:'Lousa TeX (.lousa)',act:exportJSON},{label:'LaTeX
 const fitItems=()=>[['none','Não ajustar automaticamente'],['shrink','Reduzir o texto ao transbordar'],['grow','Redimensionar a forma para caber o texto']].map(f=>({label:f[1],checked:propOf('fit')===f[0],act:()=>setProp('fit',f[0],['box'])}));
 const MENUS={
   arquivo:()=>[
-    {label:'Nova apresentação',act:newDeck},{label:'Minhas apresentações',act:showHome},{label:'Abrir arquivo do computador…',sc:MOD+'O',act:openFileSmart},{label:'Importar slides…',act:()=>openImportModal(false)},{label:'Google Drive',sub:driveItems},{sep:1},
+    {label:'Nova apresentação',act:newDeck},{label:'Novo pôster',sub:[{label:'Banner 90 × 120 cm (retrato)',act:()=>newPoster('B90p')},{label:'Banner 120 × 90 cm (paisagem)',act:()=>newPoster('B90l')},{label:'Pôster A0 retrato',act:()=>newPoster('A0p')},{label:'Pôster A0 paisagem',act:()=>newPoster('A0l')},{label:'Pôster A1 retrato',act:()=>newPoster('A1p')}]},
+    {label:'Link para visualizar…',act:driveShareView},{label:'Minhas apresentações',act:showHome},{label:'Abrir arquivo do computador…',sc:MOD+'O',act:openFileSmart},{label:'Importar slides…',act:()=>openImportModal(false)},{label:'Google Drive',sub:driveItems},{sep:1},
     {label:'Salvar no computador',sc:MOD+'S',act:()=>saveToFile(false)},{label:'Salvar como…',sc:MOD+'Shift+S',act:()=>saveToFile(true)},{label:'Instalar como aplicativo…',act:installApp},{sep:1},
     {label:'Fazer uma cópia',act:()=>copyDeck()},{label:'Renomear',act:()=>{const t=$('#deckTitle');t.focus();t.select()}},{sep:1},
     {label:'Histórico de versões',sub:[{label:'Ver histórico de versões',act:versionsModal},{label:'Nomear a versão atual',act:versionsModal}]},{sep:1},
@@ -310,8 +311,10 @@ const MENUS={
     {label:'Caixa de texto',act:()=>setTool({kind:'text'})},{label:'Word Art',act:insertWordArt},
     {label:'Imagem',sub:[{label:'Fazer upload do computador…',act:()=>pickImage()},{label:'Por endereço (URL)…',act:imageUrlModal}]},
     {label:'Vídeo ou áudio…',act:mediaModal},
+    {label:'Interativo (GeoGebra, Desmos, PhET)…',icon:'chart',act:embedModal},
     {label:'Equação',sub:[{label:'Em linha $…$',sc:MOD+'Shift+M',act:inlineMath},{label:'Destacada $$…$$',act:displayMath},{label:'Símbolos e estruturas…',act:()=>eqPop(toolbar.querySelector('[data-cmd="eq"]')||toolbar)}]},
     {label:'Caracteres especiais…',act:()=>charsPop(toolbar)},
+    {label:'Unidades e constantes físicas…',act:constModal},
     {label:'Forma',sub:shapeItems},{label:'Linha e conector',sub:lineItems},
     {label:'Tabela',sub:()=>[[2,2],[3,3],[4,3],[5,4]].map(t=>({label:t[0]+' × '+t[1],act:()=>insertTable(t[0],t[1])})).concat([{label:'Outro tamanho…',act:tableModal}])},
     {label:'Gráfico',sub:()=>Object.keys(CHART_KINDS).map(k=>({label:CHART_KINDS[k],act:()=>{const e=chartEl(k,{x:Math.round((W-640)/2),y:Math.round((H-420)/2)});addEls([e]);openSide('format',true)}}))},
@@ -364,6 +367,7 @@ const MENUS={
     {label:'Pacotes LaTeX…',act:pkgModal},{sep:1},
     {label:'Localizar e substituir',sc:MOD+'H',act:()=>openSide('find',true)},{label:'Preferências…',act:prefsModal}],
   ajuda:()=>[
+    {label:'Novidades',act:betaGuide},{sep:1},
     {label:'Pesquisar nos menus',sc:ALT+'/',act:cmdPalette},{label:'Atalhos de teclado',sc:MOD+'/',act:()=>openSide('keys')},{label:'Guia rápido',act:()=>openSide('help')},{sep:1},{label:'Página inicial',act:showLanding},{label:'Sobre o Lousa TeX',act:aboutModal}]
 };
 const maskItems=()=>[{label:'Sem máscara',act:()=>setProp('mask',null,['image'])}].concat(['ellipse','round','triangle','diamond','hexagon','star','heart','pentagon'].map(k=>({label:SHAPES[k],act:()=>setProp('mask',k,['image'])})));

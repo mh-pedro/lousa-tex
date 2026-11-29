@@ -311,6 +311,7 @@ function handleDbl(ev){
     if(e.type==='box'){if(editId!==e.id)enterEdit(e,{x:ev.clientX,y:ev.clientY})}
     else if(e.type==='table'){const c=cellAtPoint(e,ev.clientX,ev.clientY);if(c)enterEdit(e,{x:ev.clientX,y:ev.clientY},c)}
     else if(e.type==='image')enterCrop(e);
+    else if(e.type==='media'&&e.kind==='embed'){select([e.id]);toggleEmbedLive(e)}
     else if(e.type==='chart'||e.type==='media'||e.type==='tikz'){select([e.id]);openSide('format',true);if(e.type==='tikz')setTimeout(()=>{const c=$('#tkCode');if(c)c.focus()},40)}
     return}
   if(ev.target.closest('.ug,.cbadge'))return;
