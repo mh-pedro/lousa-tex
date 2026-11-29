@@ -1,6 +1,6 @@
 # Lousa TeX
 
-**Editor de apresentações no navegador, no estilo do Google Apresentações, com LaTeX nativo e editável.**
+**Editor de apresentações no navegador, com a interface familiar dos editores de slides on-line e LaTeX nativo e editável.**
 
 🔗 **Usar agora:** https://mh-pedro.github.io/lousa-tex/
 
@@ -140,7 +140,7 @@ Funções aceitas: `sin cos tan exp log ln sqrt abs`, hiperbólicas como `sinh`,
 
 **Imagens:**
 
-- Cole com `Ctrl+V` (de sites, do Google Apresentações, de prints de tela), arraste de outra aba ou do computador, ou use **Inserir › Imagem**.
+- Cole com `Ctrl+V` (de sites, de outros editores de slides, de prints de tela), arraste de outra aba ou do computador, ou use **Inserir › Imagem**.
 - Clique duas vezes na imagem para **cortar**.
 - Máscaras (círculo, estrela, coração…) ficam no clique com o botão direito.
 

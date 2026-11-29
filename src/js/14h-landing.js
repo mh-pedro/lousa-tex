@@ -3,6 +3,8 @@ const landing=$('#landing');
 const landingOn=()=>!landing.hidden;
 function showLanding(){
   landing.hidden=false;landing.scrollTop=0;closePop();
+  /* já conectado: o botão leva direto às apresentações */
+  landing.querySelectorAll('.ld-gl').forEach(x=>{x.textContent=driveOn()?'Abrir minhas apresentações':'Entrar com Google'});
   if(driveHosted()&&driveReady())driveLoad().catch(()=>{});
   setTimeout(()=>{const b=landing.querySelector('[data-ld="google"]');if(b)b.focus({preventScroll:true})},60);
 }
