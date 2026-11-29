@@ -189,6 +189,24 @@ modificada em \eqref{eq:disp} implica...
   2. Mude posições, tamanhos ou textos no slide novo.
   3. Escolha a transição **Transformar**. Os elementos correspondentes deslizam de um slide para o outro.
 
+### Equações alinhadas e blocos grandes
+
+Escreva os ambientes do LaTeX direto na caixa, em várias linhas, sem precisar de `$$`:
+
+```latex
+\begin{align*}
+  n_1 \sen\theta_1 &= n_2 \sen\theta_2 \\
+  \pause
+  \sen\theta_2 &= \frac{0,707}{1,33} \\
+  \pause
+  \Rightarrow \quad \theta_2 &\approx 32^\circ
+\end{align*}
+```
+
+Funcionam `align`, `align*`, `equation`, `gather`, `multline`, `flalign` e `alignat`. Já vêm prontos `\sen`, `\tg`, `\cotg`, `\cossec`, `\arcsen`, `\arctg`, `\senh` e `\tgh`, e a vírgula decimal sai sem espaço (`1,33`), como no pacote `icomma`.
+
+**Colar do Beamer:** copie um ou mais `\begin{frame}…\end{frame}` do seu `.tex` e cole no Lousa TeX. Cada frame vira um slide, com o título no lugar certo e as listas, negritos e equações convertidos.
+
 ### Dedução passo a passo dentro da equação
 
 Escreva `\pause` onde a conta deve parar. Ao apresentar, cada parte aparece em um clique:

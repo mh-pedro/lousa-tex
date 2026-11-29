@@ -53,6 +53,7 @@ document.addEventListener('paste',ev=>{
     ev.preventDefault();if(imgs){insertClipImages(imgs);return}
     if(t){const e=editEl();
       if(e.type==='table'&&/\t/.test(t)){pasteIntoTable(e,editCell,t);return}
+      if(/\\begin\{frame\}/.test(t)&&pasteBeamerFrames(t))return;
       document.execCommand('insertText',false,t.replace(/\r\n?/g,'\n'));afterEditChange()}
     return;
   }
@@ -63,6 +64,7 @@ document.addEventListener('paste',ev=>{
   if(t&&/\t/.test(t)&&/\n/.test(t.trim()+'\n')){
     const e=tbl();if(e&&cellSel){ev.preventDefault();pasteIntoTable(e,{r:Math.min(cellSel.r0,cellSel.r1),c:Math.min(cellSel.c0,cellSel.c1)},t);return}
     ev.preventDefault();const tb=tableFromTSV(t.trim());if(tb){addEls([tb]);toast('Dados colados como tabela.')}return}
+  if(t&&/\\begin\{frame\}/.test(t)){ev.preventDefault();if(pasteBeamerFrames(t))return}
   if(inThumbs(ev.target)&&clipSlides){ev.preventDefault();pasteSlides(clipSlides);return}
   if(t&&t.trim()){ev.preventDefault();addEls([box({x:Math.round(W*.1),y:Math.round(H*.28),w:Math.round(W*.8),h:60,size:26,html:md(t.trim())})]);return}
   if(clip){ev.preventDefault();pasteEls(clip)}

@@ -31,7 +31,7 @@ window.mathReady=new Promise(function(r){{window.__mjResolve=r}});
 window.__mjFail=function(){{window.__mjFailed=true;window.__mjResolve()}};
 window.MathJax={{
   loader:{{load:['ui/safe']}},
-  tex:{{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true}},
+  tex:{{inlineMath:[['$','$'],['\\\\(','\\\\)']],displayMath:[['$$','$$'],['\\\\[','\\\\]']],processEscapes:true,macros:{{sen:'\\\\operatorname{{sen}}',tg:'\\\\operatorname{{tg}}',cotg:'\\\\operatorname{{cotg}}',cossec:'\\\\operatorname{{cossec}}',arcsen:'\\\\operatorname{{arcsen}}',arctg:'\\\\operatorname{{arctg}}',senh:'\\\\operatorname{{senh}}',tgh:'\\\\operatorname{{tgh}}',cotgh:'\\\\operatorname{{cotgh}}'}}}},
   svg:{{fontCache:'local'}},
   options:{{enableMenu:false,ignoreHtmlClass:'tex2jax_ignore'}},
   startup:{{typeset:false,ready:function(){{MathJax.startup.defaultReady();MathJax.startup.promise.then(function(){{window.__mjResolve()}})}}}}

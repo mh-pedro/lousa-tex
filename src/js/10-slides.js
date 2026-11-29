@@ -123,11 +123,12 @@ function openFilePicker(mode){deckFileMode=mode||'open';$('#deckFile').click()}
 
 /* ================= export ================= */
 function htmlToLatex(html){
-  const tp=document.createElement('template');tp.innerHTML=html||'';const d=tp.content;
+  const tp=document.createElement('template');tp.innerHTML=joinMathBlocks(html||'');const d=tp.content;
   /* fórmulas e comandos de citação passam sem escape; equações destacadas viram ambientes do LaTeX
      (com \label ou numeração automática: equation; sem número: \[ \]) */
   const RAW=new RegExp(MATH_RE.source+'|\\\\(?:cite|eqref|ref)\\{[^{}]*\\}','g');
   const disp=m=>{let b=null;if(m.startsWith('$$'))b=m.slice(2,-2);else if(m.startsWith('\\['))b=m.slice(2,-2);if(b==null)return m;b=b.trim();
+    if(new RegExp('^\\\\begin\\{('+DISP_ENVS+')\\}[\\s\\S]*\\\\end\\{\\1\\}$').test(b))return '\n'+b+'\n';
     const num=/\\label\{/.test(b)||(deck.theme.eqAuto&&!/\\(notag|nonumber)\b/.test(b));b=b.replace(/\\(notag|nonumber)\b/g,'');
     return num?'\n\\begin{equation}\n'+b+'\n\\end{equation}\n':'\n\\[\n'+b+'\n\\]\n'};
   const escT=s=>{let out='',last=0;s.replace(RAW,(m,off)=>{out+=escText(s.slice(last,off))+disp(m);last=off+m.length;return m});return out+escText(s.slice(last))};

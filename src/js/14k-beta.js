@@ -105,16 +105,17 @@ function stepsPre(tex){
      alinhamento (&, \\, \begin, \end) ficam fora dos grupos para não quebrar ambientes. */
   const segs=out.split(/\\pause(?![a-zA-Z])/);let res=segs[0];
   for(let k=1;k<segs.length;k++){
-    const pieces=segs[k].split(/(&|\\\\(?:\[[^\]]*\])?|\\begin\{[^}]*\}(?:\{[^}]*\})?|\\end\{[^}]*\}|\\tag\{[^}]*\}|\\label\{[^}]*\}|\\notag|\\nonumber)/);
-    res+=pieces.map((p,ix)=>ix%2===1||!p.trim()?p:'\\class{mjx-st-'+(k+1)+'}{'+p+'}').join('');
+    const pieces=segs[k].split(/(\u0003|&|\\\\(?:\[[^\]]*\])?|\\begin\{[^}]*\}(?:\{[^}]*\})?|\\end\{[^}]*\}|\\tag\{[^}]*\}|\\label\{[^}]*\}|\\notag|\\nonumber)/);
+    res+=pieces.map((p,ix)=>ix%2===1||!p.trim()?p:'\\class{mjx-st-'+(k+1)+'}{'+(ix>0&&/^(&|\u0003)$/.test(pieces[ix-1])?'{}':'')+p+'}').join('');
   }
   return res;
 }
 function mathPre(m){
   /* trabalha só no conteúdo, sem os delimitadores $$…$$, \[…\], \(…\) ou $…$ */
   const d=/^(\$\$|\\\[|\\\(|\$)([\s\S]*?)(\$\$|\\\]|\\\)|\$)$/.exec(m);
-  if(!d)return stepsPre(unitsPre(m));
-  return d[1]+stepsPre(unitsPre(d[2]))+d[3];
+  const run=x=>{const p=protectEntities(decimalComma(unitsPre(x)));return p.back(stepsPre(p.s))};
+  if(!d)return run(m);
+  return d[1]+run(d[2])+d[3];
 }
 /* número de passos de uma caixa (o maior N usado) */
 function boxSteps(e){if(e.type!=='box'||!e.html)return 0;let n=0;
@@ -303,6 +304,7 @@ function betaGuide(){
     '<li><b>Dedução passo a passo.</b> Dentro de uma equação, escreva <code>\\pause</code> onde quer parar; cada parte aparece num clique ao apresentar. '+
     'Também funcionam <code>\\uncover&lt;2-&gt;{…}</code> (aparece no passo 2) e <code>\\alert&lt;3&gt;{…}</code> (destaca no passo 3), como no Beamer. Ex.: '+
     '<code>$$\\begin{aligned} F &amp;= ma \\pause \\\\ &amp;= m\\,\\dot v \\end{aligned}$$</code></li>'+
+    '<li><b>Equações alinhadas.</b> Escreva <code>\\begin{align*}</code> … <code>\\end{align*}</code> direto na caixa, em várias linhas, sem <code>$$</code> (também <code>equation</code>, <code>gather</code>, <code>multline</code>). <code>\\sen</code>, <code>\\tg</code>, <code>\\arcsen</code> já existem e a vírgula decimal sai sem espaço. Para trazer do Beamer, copie os <code>\\begin{frame}…\\end{frame}</code> e cole: cada frame vira um slide.</li>'+
     '<li><b>Unidades e constantes.</b> <code>\\qty{3e8}{m/s}</code>, <code>\\num{6.022e23}</code>, <code>\\unit{kg m^2 s^-2}</code>, <code>\\const{hbar}</code> e <code>\\constval{hbar}</code>. Lista completa em Inserir › Unidades e constantes físicas.</li>'+
     '<li><b>Interativos.</b> Inserir › Interativo: GeoGebra, Desmos, PhET ou Falstad. No editor aparece um cartão (duplo clique para testar); na apresentação, funciona de verdade.</li>'+
     '<li><b>Transformação de equações.</b> Duplique um slide, mude a equação (troque termos de lugar) e escolha a transição <b>Transformar</b>: cada símbolo desliza até a nova posição.</li>'+

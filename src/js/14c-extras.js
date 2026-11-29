@@ -44,13 +44,13 @@ const CITE_RE=/\\cite[pt]?\{([^}]*)\}/g;
 function computePlan(){
   const cites=[],seen=new Set(),labels={},segs={};let eq=0;const auto=!!deck.theme.eqAuto;
   const scan=(html,key)=>{
-    if(!html)return;
+    if(!html)return;html=joinMathBlocks(html);
     html.replace(CITE_RE,(m,ks)=>{ks.split(',').map(k=>k.trim()).filter(Boolean).forEach(k=>{if(!seen.has(k)){seen.add(k);cites.push(k)}});return m});
     const arr=[];
     html.replace(MATH_RE,m=>{const disp=m.startsWith('$$')||m.startsWith('\\[');if(!disp)return m;
       const labs=[...m.matchAll(/\\label\{([^}]+)\}/g)].map(x=>x[1]);
       if(labs.length)arr.push({nums:labs.map(l=>{eq++;labels[l]=eq;return eq})});
-      else if(auto&&!/\\(notag|nonumber|tag)\b/.test(m)){eq++;arr.push({auto:eq})}
+      else if(auto&&!/\\(notag|nonumber|tag)\b/.test(m)&&!/\\begin\{[a-z]+\*\}/.test(m)){eq++;arr.push({auto:eq})}
       else arr.push(null);
       return m});
     segs[key]=arr;
@@ -62,7 +62,7 @@ function computePlan(){
 function plan(){if(!planCache)planCache=computePlan();return planCache}
 function xform(html,key){
   if(!html||html.indexOf('\\')<0)return html;
-  html=textUnitsPre(html);
+  html=joinMathBlocks(textUnitsPre(html));
   const pl=plan(),seg=pl.segs[key]||[];let si=0;
   let out=html.replace(MATH_RE,m=>{const disp=m.startsWith('$$')||m.startsWith('\\[');m=mathPre(m);if(!disp)return m;const sg=seg[si++];if(!sg)return m.replace(/\\label\{[^}]*\}/g,'');
     if(sg.auto)return m.replace(/(\$\$|\\\])$/,'\\tag{'+sg.auto+'}$1');
