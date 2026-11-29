@@ -234,6 +234,9 @@ function detailsModal(){
 function printModal(){openModal('Imprimir ou salvar em PDF','<p class="hint">Na janela de impressão, escolha "Salvar como PDF" para gerar o arquivo.</p><div class="btns"><button type="button" class="btn primary" data-w="0">Só os slides</button><button type="button" class="btn" data-w="1">Slides com anotações (A4)</button></div>',
   {mount:b=>b.addEventListener('click',ev=>{const x=ev.target.closest('[data-w]');if(!x)return;closeModal();printDeck(x.dataset.w==='1')})})}
 function aboutModal(){openModal('Sobre o Lousa TeX','<p class="hint">Editor de slides com LaTeX nativo e editável, renderizado pelo MathJax 3. As apresentações ficam no seu computador (arquivo .lousa) ou no seu Google Drive; o Lousa TeX não tem servidor próprio.</p><dl class="keys"><dt>Versão</dt><dd>3</dd><dt>Modo</dt><dd>'+(standalone?'Arquivo local':'Página do Claude')+'</dd><dt>LaTeX</dt><dd>MathJax 3.2.2 com amsmath, amssymb, braket, cancel, mhchem</dd></dl>')}
+/* fontes agrupadas por estilo, cada uma mostrada com a própria letra */
+function fontMenuItems(pick,cur){ensureAllFonts();return FONT_GROUPS.map(g=>({label:g[0],sub:g[1].map(f=>({label:f,font:f,checked:cur===f,act:()=>pick(f)}))}))}
+function fontOptions(cur,skipMono){return FONT_GROUPS.filter(g=>!(skipMono&&g[0]==='Monoespaçadas')).map(g=>'<optgroup label="'+esc(g[0])+'">'+g[1].map(f=>'<option'+(f===cur?' selected':'')+'>'+esc(f)+'</option>').join('')+'</optgroup>').join('')}
 function cmdPalette(){
   const all=[];(function walk(items,path){items.forEach(it=>{if(!it||it.sep)return;const lb=i18n(it.label),p=path?path+' › '+lb:lb;if(it.sub)walk(typeof it.sub==='function'?it.sub():it.sub,p);else if(!it.disabled&&it.act)all.push({p:p,sc:it.sc||'',act:it.act})})})(
     Object.keys(MENUS).map(k=>({label:{arquivo:'Arquivo',editar:'Editar',exibir:'Exibir',inserir:'Inserir',formatar:'Formatar',slide:'Slide',organizar:'Organizar',ferramentas:'Ferramentas',ajuda:'Ajuda'}[k],sub:MENUS[k]()})),'');
@@ -266,7 +269,7 @@ const tableItems=()=>{const on=!!tbl();return[
   {label:'Distribuir linhas',act:()=>tableOp('distRows'),disabled:!on},{label:'Distribuir colunas',act:()=>tableOp('distCols'),disabled:!on},{sep:1},
   {label:'Linha de cabeçalho',checked:on&&tbl().header,act:()=>tableOp('header'),disabled:!on},{label:'Linhas alternadas',checked:on&&tbl().band,act:()=>tableOp('band'),disabled:!on}]};
 const exportItems=()=>[{label:'Lousa TeX (.lousa)',act:exportJSON},{label:'LaTeX Beamer (.tex)',act:exportBeamer},{label:'PowerPoint (.pptx)',act:exportPptx,disabled:!standalone,hint:standalone?'':'Disponível na versão local (arquivo .html)'},{label:'Texto simples (.txt)',act:exportText},
-  {label:'PDF',act:printModal,disabled:!standalone,hint:standalone?'':'Disponível na versão local (arquivo .html)'}];
+  {label:'PDF',act:pdfModal,disabled:!standalone,hint:standalone?'':'Disponível na versão local (arquivo .html)'}];
 const fitItems=()=>[['none','Não ajustar automaticamente'],['shrink','Reduzir o texto ao transbordar'],['grow','Redimensionar a forma para caber o texto']].map(f=>({label:f[1],checked:propOf('fit')===f[0],act:()=>setProp('fit',f[0],['box'])}));
 const MENUS={
   arquivo:()=>[

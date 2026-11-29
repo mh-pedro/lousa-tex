@@ -7,9 +7,29 @@ const THEMES={
   noite:{name:'Noite',bg:'#0f1b2e',fg:'#dbe4f1',title:'#ffffff',accent:'#7aaefc',titleFont:'IBM Plex Sans',bodyFont:'IBM Plex Sans'},
   contraste:{name:'Alto contraste',bg:'#000000',fg:'#ffffff',title:'#ffd23f',accent:'#ffd23f',titleFont:'Fira Sans',bodyFont:'Fira Sans'}
 };
-const FONTS={'STIX Two Text':"'STIX Two Text','Times New Roman',serif",'Source Serif 4':"'Source Serif 4',Georgia,serif",'Lora':"'Lora',Georgia,serif",
-  'Source Sans 3':"'Source Sans 3','Helvetica Neue',Arial,sans-serif",'Fira Sans':"'Fira Sans','Helvetica Neue',Arial,sans-serif",'IBM Plex Sans':"'IBM Plex Sans','Helvetica Neue',Arial,sans-serif",
-  'IBM Plex Mono':"'IBM Plex Mono',ui-monospace,monospace"};
+/* Fontes: as 7 primeiras de cada lista (núcleo) já vêm com a página; as outras do Google Fonts são
+   carregadas só quando usadas. As CMU (Computer Modern, a fonte do LaTeX) ficam em fonts/cmu. */
+const FONT_GROUPS=[
+  ['Serifadas',['STIX Two Text','CMU Serif','CMU Concrete','Source Serif 4','Lora','Merriweather','Libre Baskerville','EB Garamond','Crimson Pro','Playfair Display','Literata','Spectral','Alegreya','Noto Serif']],
+  ['Sem serifa',['Source Sans 3','Fira Sans','IBM Plex Sans','CMU Sans Serif','Inter','Roboto','Open Sans','Lato','Montserrat','Nunito','Work Sans','Noto Sans','Atkinson Hyperlegible','Raleway','Poppins','Manrope']],
+  ['Manuscritas (lousa)',['Caveat','Kalam','Patrick Hand','Architects Daughter','Gloria Hallelujah','Shadows Into Light']],
+  ['Títulos de impacto',['Oswald','Bebas Neue','Abril Fatface']],
+  ['Monoespaçadas',['IBM Plex Mono','CMU Typewriter Text','Fira Code','JetBrains Mono','Source Code Pro']]];
+const FONT_FALLBACK={'Serifadas':"Georgia,'Times New Roman',serif",'Sem serifa':"'Helvetica Neue',Arial,sans-serif",'Manuscritas (lousa)':"'Comic Sans MS',cursive",'Títulos de impacto':"Impact,'Arial Narrow',sans-serif",'Monoespaçadas':'ui-monospace,monospace'};
+const FONTS={};FONT_GROUPS.forEach(g=>g[1].forEach(f=>{FONTS[f]="'"+f+"',"+FONT_FALLBACK[g[0]]}));
+FONTS['STIX Two Text']="'STIX Two Text','Times New Roman',serif";
+const FONT_CORE=new Set(['STIX Two Text','Source Serif 4','Lora','Source Sans 3','Fira Sans','IBM Plex Sans','IBM Plex Mono']);
+const FONT_SPEC={'Libre Baskerville':'ital,wght@0,400;0,700;1,400','Inter':'wght@400;700','Manrope':'wght@400;700','Caveat':'wght@400;700','Kalam':'wght@400;700',
+  'Patrick Hand':'','Architects Daughter':'','Gloria Hallelujah':'','Shadows Into Light':'','Oswald':'wght@400;700','Bebas Neue':'','Abril Fatface':'','Fira Code':'wght@400;700','IBM Plex Mono':'wght@400;500'};
+const isLocalFont=f=>/^CMU /.test(f);
+function googleFontURL(f){const sp=FONT_SPEC[f]!==undefined?FONT_SPEC[f]:'ital,wght@0,400;0,700;1,400;1,700';return 'https://fonts.googleapis.com/css2?family='+f.replace(/ /g,'+')+(sp?':'+sp:'')+'&display=swap'}
+const fontLinks={};
+function ensureFont(f){
+  if(!FONTS[f]||FONT_CORE.has(f)||isLocalFont(f)||fontLinks[f])return;
+  const l=document.createElement('link');l.rel='stylesheet';l.href=googleFontURL(f);document.head.appendChild(l);fontLinks[f]=l;
+}
+function ensureAllFonts(){Object.keys(FONTS).forEach(ensureFont)}
+function ensureDeckFonts(d){let s;try{s=JSON.stringify(d||deck)}catch(e){return}Object.keys(FONTS).forEach(f=>{if(s.indexOf(f)>=0)ensureFont(f)})}
 const SIZES={'16:9':{w:1280,h:720,name:'Widescreen 16:9'},'16:10':{w:1280,h:800,name:'Widescreen 16:10'},'4:3':{w:960,h:720,name:'Padrão 4:3'},'A4':{w:1123,h:794,name:'A4 paisagem'}};
 
 const SHAPE_CATS=[

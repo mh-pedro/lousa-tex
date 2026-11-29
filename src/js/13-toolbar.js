@@ -134,7 +134,7 @@ function runCmd(c,a){
     case 'dash':openMenu([['solid','Contínua'],['dash','Tracejada'],['dot','Pontilhada'],['dashdot','Traço e ponto']].map(d=>({label:d[1],checked:e.dash===d[0],act:()=>{if(e.type==='box'&&!(e.strokeW>0)){setProp('stroke',e.stroke||'fg',['box']);setProp('strokeW',2,['box'])}setProp('dash',d[0],['box','line'])}})),a);break;
     case 'routePop':openMenu(Object.keys(ROUTES).map(k=>({label:ROUTES[k],checked:e.route===k,act:()=>setProp('route',k,['line'])})),a);break;
     case 'capsPop':openMenu([{label:'Início',sub:Object.keys(CAPS).map(k=>({label:CAPS[k],checked:e.startCap===k,act:()=>setProp('startCap',k,['line'])}))},{label:'Fim',sub:Object.keys(CAPS).map(k=>({label:CAPS[k],checked:e.endCap===k,act:()=>setProp('endCap',k,['line'])}))}],a);break;
-    case 'font':openMenu([{label:'Títulos do tema ('+deck.theme.titleFont+')',font:deck.theme.titleFont,act:()=>setFont('title')},{label:'Corpo do tema ('+deck.theme.bodyFont+')',font:deck.theme.bodyFont,act:()=>setFont('body')},{sep:1}].concat(Object.keys(FONTS).map(f=>({label:f,font:f,act:()=>setFont(f)}))),a);break;
+    case 'font':openMenu([{label:'Títulos do tema ('+deck.theme.titleFont+')',font:deck.theme.titleFont,act:()=>setFont('title')},{label:'Corpo do tema ('+deck.theme.bodyFont+')',font:deck.theme.bodyFont,act:()=>setFont('body')},{sep:1}].concat(fontMenuItems(f=>setFont(f))),a);break;
     case 'sizeDec':stepSize(-1);break;case 'sizeInc':stepSize(1);break;
     case 'bold':textCmd('bold');break;case 'italic':textCmd('italic');break;case 'underline':textCmd('underline');break;
     case 'color':colorPop(a,e.color,col=>setTextColor(col));break;

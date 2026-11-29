@@ -26,7 +26,7 @@ function themePanel(){
   const cards=Object.keys(THEMES).map(k=>{const p=THEMES[k];const on=p.bg===t.bg&&p.accent===t.accent&&p.titleFont===t.titleFont;
     return '<button type="button" class="tcard'+(on?' on':'')+'" data-act="preset" data-k="'+k+'"><div class="tp" style="background:'+p.bg+';color:'+p.fg+'"><b style="font-family:'+FONTS[p.titleFont].replace(/"/g,"'")+';color:'+p.title+'">Aa</b><i style="background:'+p.accent+'"></i><small style="font-family:'+FONTS[p.bodyFont].replace(/"/g,"'")+'">Texto do corpo</small></div><div class="tn">'+p.name+'</div></button>'}).join('');
   const col=(k,l)=>'<label class="lab">'+l+'<input type="color" data-th="'+k+'" value="'+t[k]+'"></label>';
-  const fsel=(k,l)=>'<label class="lab">'+l+'<select data-th="'+k+'">'+Object.keys(FONTS).filter(f=>f!=='IBM Plex Mono').map(f=>'<option'+(f===t[k]?' selected':'')+'>'+f+'</option>').join('')+'</select></label>';
+  const fsel=(k,l)=>'<label class="lab">'+l+'<select data-th="'+k+'">'+fontOptions(t[k],true)+'</select></label>';
   return '<div class="sec"><div class="ih">Temas</div><div class="themes">'+cards+'</div></div>'+
     '<div class="sec"><div class="ih">Cores</div><div class="g4">'+col('bg','Fundo')+col('fg','Texto')+col('title','Títulos')+col('accent','Destaque')+'</div></div>'+
     '<div class="sec"><div class="ih">Fontes</div><div class="g2">'+fsel('titleFont','Títulos')+fsel('bodyFont','Corpo')+'</div><p class="hint">As fórmulas usam a fonte Computer Modern do LaTeX; STIX Two Text é a que mais combina com ela.</p></div>'+

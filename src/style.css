@@ -601,3 +601,20 @@ body.pb #frame::after{content:"";position:absolute;inset:0;pointer-events:none;z
 #landing .lang-sw{color:#b8c3bc}#landing .lang-sw button.on{background:#b8c3bc;color:#14201a}
 .hm-head .lang-sw{color:var(--muted)}.hm-head .lang-sw button.on{background:var(--muted);color:var(--panel)}
 .lang-sw button:focus-visible{outline:2px solid var(--accent,#b25c1c);outline-offset:-2px}
+/* Computer Modern (a fonte do LaTeX), em fonts/cmu, licença OFL */
+@font-face{font-family:'CMU Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-serif-500-roman.woff2) format('woff2')}
+@font-face{font-family:'CMU Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-serif-500-italic.woff2) format('woff2')}
+@font-face{font-family:'CMU Serif';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cmu/cmu-serif-700-roman.woff2) format('woff2')}
+@font-face{font-family:'CMU Serif';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/cmu/cmu-serif-700-italic.woff2) format('woff2')}
+@font-face{font-family:'CMU Sans Serif';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-sans-serif-500-roman.woff2) format('woff2')}
+@font-face{font-family:'CMU Sans Serif';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-sans-serif-500-italic.woff2) format('woff2')}
+@font-face{font-family:'CMU Sans Serif';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cmu/cmu-sans-serif-700-roman.woff2) format('woff2')}
+@font-face{font-family:'CMU Sans Serif';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/cmu/cmu-sans-serif-700-italic.woff2) format('woff2')}
+@font-face{font-family:'CMU Concrete';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-concrete-500-roman.woff2) format('woff2')}
+@font-face{font-family:'CMU Concrete';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-concrete-500-italic.woff2) format('woff2')}
+@font-face{font-family:'CMU Concrete';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cmu/cmu-concrete-700-roman.woff2) format('woff2')}
+@font-face{font-family:'CMU Concrete';font-style:italic;font-weight:700;font-display:swap;src:url(fonts/cmu/cmu-concrete-700-italic.woff2) format('woff2')}
+@font-face{font-family:'CMU Typewriter Text';font-style:normal;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-typewriter-text-500-roman.woff2) format('woff2')}
+@font-face{font-family:'CMU Typewriter Text';font-style:italic;font-weight:400;font-display:swap;src:url(fonts/cmu/cmu-typewriter-text-500-italic.woff2) format('woff2')}
+@font-face{font-family:'CMU Typewriter Text';font-style:normal;font-weight:700;font-display:swap;src:url(fonts/cmu/cmu-typewriter-text-700-roman.woff2) format('woff2')}
+.menu .mgrp{font:600 11px var(--ui);color:var(--muted);padding:8px 12px 2px;pointer-events:none}

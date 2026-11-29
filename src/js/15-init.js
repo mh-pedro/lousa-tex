@@ -99,7 +99,7 @@ function initialDeck(){
   for(const k of [KEY_OLD2,KEY_OLD1]){try{const s=lsGet(k);if(s){const d=JSON.parse(s);if(d&&Array.isArray(d.slides)&&d.slides.length)return d}}catch(e){}}
   return sampleDeck();
 }
-deck=normalize(initialDeck());setSizeGlobals();titleIn.value=deck.title;
+deck=normalize(initialDeck());ensureDeckFonts();setSizeGlobals();titleIn.value=deck.title;
 slideSel.add(deck.slides[0].id);resetHistory();
 updateTikzFonts();applyPrefsUI();applyPreamble();renderStage();rebuildThumbs();renderToolbar();updateCommentCount();
 saveDeckNow();addVersion('',false);

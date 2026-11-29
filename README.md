@@ -40,7 +40,7 @@ As fórmulas não viram imagem: continuam texto LaTeX que você pode editar a qu
 | **Diagramas** | TikZ compilado no próprio navegador, com modelos de Feynman (tikz-feynman), pgfplots, tikz-cd e 3D |
 | **Ciência** | Gráficos de funções com legendas em LaTeX, citações do INSPIRE-HEP ou BibTeX, numeração automática de equações, blocos no estilo Beamer, sumário automático |
 | **Apresentação** | Tela cheia, visualização do apresentador com cronômetro e anotações, laser com rastro, caneta, marca-texto, texto sobre o slide, lupa, câmera, gravação em vídeo |
-| **Exportação** | LaTeX Beamer, PowerPoint (.pptx), PDF pela impressão, arquivo próprio `.lousa` |
+| **Exportação** | PDF direto, LaTeX Beamer, PowerPoint (.pptx), arquivo próprio `.lousa` |
 | **Armazenamento** | Salvamento automático no navegador, histórico de versões e Google Drive (opcional) |
 
 ---
@@ -218,7 +218,7 @@ As anotações feitas durante a apresentação podem ser salvas nos slides ao te
 | Histórico de versões | **Arquivo › Histórico de versões** (`Ctrl+Alt+Shift+H`) |
 | LaTeX Beamer | **Arquivo › Fazer download › LaTeX Beamer (.tex)** (equações, TikZ, citações e pacotes incluídos) |
 | PowerPoint | **Arquivo › Fazer download › PowerPoint (.pptx)** |
-| PDF | **Arquivo › Imprimir** (`Ctrl+P`) e escolha "Salvar como PDF" |
+| PDF | **Arquivo › Fazer download › PDF**: baixa direto, um slide por página, com as fontes e fórmulas como na tela. Opções: só os slides ou slides com anotações (A4), qualidade alta e incluir slides ignorados. O texto fica pesquisável no leitor de PDF. Também dá para usar **Arquivo › Imprimir** (`Ctrl+P`) › "Salvar como PDF" |
 
 ### Formato .lousa
 
@@ -280,6 +280,7 @@ Esses valores não são senhas: ficam visíveis no site, e a proteção vem da r
 
 ## Aparência
 
+- **Fontes:** mais de 40, em grupos: serifadas (incluindo **CMU Serif**, a Computer Modern do LaTeX, e CMU Concrete), sem serifa (Inter, Lato, Atkinson Hyperlegible, que facilita a leitura, entre outras), manuscritas para cara de lousa (Caveat, Kalam, Patrick Hand…), títulos de impacto e monoespaçadas. Escolha na barra (seletor de fonte) ou em Tema. As fontes do Google só são baixadas quando usadas.
 - **Exibir › Idioma (Language):** Automático (segue o idioma do navegador), Português ou English. Também dá para trocar pelos botões PT · EN na página inicial e na lista de apresentações, ou em Ferramentas › Preferências.
 - **Exibir › Aparência do programa:** Automático (segue o sistema), Padrão, Claro, Cinza, Sépia, Noturno, Azul noturno e Preto.
 - **Exibir › Fundo da área de trabalho:** a cor em volta do slide (branco, cinza claro, cinza médio, grafite, preto).
