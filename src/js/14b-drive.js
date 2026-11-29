@@ -34,7 +34,6 @@ function driveToken(interactive){
 function driveErr(e){
   const m=String(e&&e.message||e);
   if(m==='reconnect'){driveNeedsLogin();return}
-  if(m==='conflict')return;
   if(/popup_closed|access_denied/.test(m)){toast('Conexão com o Google Drive cancelada.');return}
   if(/popup_failed_to_open|popup_failed/.test(m)){toast('O navegador bloqueou a janela do Google. Permita pop-ups para este site.');return}
   setSaveState('Erro no Drive');toast('Google Drive: '+m);
@@ -54,28 +53,13 @@ function multipart(meta,body){return '--lousa\r\nContent-Type: application/json;
 /* versão de cada arquivo no Drive, para não sobrescrever mudanças feitas em outro computador ou aba */
 const driveVers=()=>{try{return JSON.parse(lsGet('lousa-drive-ver')||'{}')}catch(e){return{}}};
 function setDriveVer(fid,v){const m=driveVers();if(v!=null)m[fid]=String(v);else delete m[fid];try{lsSet('lousa-drive-ver',JSON.stringify(m))}catch(e){}}
-let driveConflict=false;
 async function driveRemoteVer(fid){const r=await dfetch('https://www.googleapis.com/drive/v3/files/'+encodeURIComponent(fid)+'?fields=version');return String((await r.json()).version||'')}
-function driveConflictModal(fid,remote){
-  driveConflict=true;setSaveState('Conflito no Drive');
-  openModal('Mudanças em outro lugar',
-    '<p class="hint">Esta apresentação foi alterada no Google Drive por outro computador ou outra aba depois que você a abriu aqui. Para não perder nada, o salvamento automático foi pausado.</p>'+
-    '<p class="hint">A versão que está nesta tela fica guardada no Histórico de versões em qualquer caso.</p>'+
-    '<div class="btns"><button type="button" class="btn" id="dcMine">Manter a desta tela</button><button type="button" class="btn primary" id="dcTheirs">Abrir a do Drive</button></div>',
-    {mount:b=>{
-      addVersion('Antes de resolver conflito no Drive',true);
-      b.querySelector('#dcMine').onclick=async()=>{closeModal();driveConflict=false;setDriveVer(fid,remote);try{await driveSave();toast('A versão desta tela foi salva no Drive.')}catch(e){driveErr(e)}};
-      b.querySelector('#dcTheirs').onclick=async()=>{closeModal();driveConflict=false;try{await driveOpenId(fid)}catch(e){driveErr(e)}};
-    }});
-}
 let driveSaving=null;
 async function driveSave(asNew,folderId){
   commitSoon.flush();drivePending=false;
   const body=deckJSON(),name=(deck.title||'Apresentação').replace(/[\\/]/g,'-')+'.lousa.json';let fid=asNew?null:driveIdOf();
   setSaveState('Salvando no Drive…');
   if(fid){
-    const known=driveVers()[fid];
-    if(known){const remote=await driveRemoteVer(fid);if(remote&&remote!==known){driveConflictModal(fid,remote);throw new Error('conflict')}}
     const r=await dfetch('https://www.googleapis.com/upload/drive/v3/files/'+fid+'?uploadType=multipart&fields=id,version',{method:'PATCH',headers:{'Content-Type':'multipart/related; boundary=lousa'},body:multipart({name:name},body)});
     setDriveVer(fid,(await r.json()).version)}
   else{const meta={name:name,mimeType:DRIVE_MIME,description:'Apresentação do Lousa TeX'};if(folderId)meta.parents=[folderId];
@@ -98,7 +82,7 @@ let driveExpT=null;
 function driveExpiryWatch(){clearTimeout(driveExpT);if(!D.token)return;driveExpT=setTimeout(()=>{if(!driveOn()&&driveIdOf())driveNeedsLogin()},Math.max(0,D.exp-60000-Date.now())+500)}
 driveExpiryWatch();
 $('#saveState').addEventListener('click',()=>{if($('#saveState').classList.contains('warn'))driveReconnect()});
-const driveAuto=debounce(()=>{if(!driveIdOf()||driveConflict)return;if(!driveOn()){driveNeedsLogin();return}if(driveSaving)return driveAuto();driveSaving=driveSave().catch(driveErr).finally(()=>{driveSaving=null})},3000);
+const driveAuto=debounce(()=>{if(!driveIdOf())return;if(!driveOn()){driveNeedsLogin();return}if(driveSaving)return driveAuto();driveSaving=driveSave().catch(driveErr).finally(()=>{driveSaving=null})},3000);
 const driveDirty=()=>{try{return JSON.parse(lsGet('lousa-drive-dirty')||'{}')}catch(e){return{}}};
 function setDriveDirty(fid,on){const m=driveDirty();if(on)m[fid]=1;else delete m[fid];try{lsSet('lousa-drive-dirty',JSON.stringify(m))}catch(e){}}
 driveHook=()=>{const fid=driveIdOf();if(fid){drivePending=true;setDriveDirty(fid,true);driveAuto()}};
@@ -108,8 +92,11 @@ async function driveSyncOnStart(){
   if(driveHosted()&&driveReady()&&(D.token||driveIdOf()))driveLoad().catch(()=>{});
   const fid=driveIdOf();if(!fid||!driveOn())return;
   try{const remote=await driveRemoteVer(fid),known=driveVers()[fid],dirty=!!driveDirty()[fid];
-    if(known&&remote&&remote!==known){if(dirty)driveConflictModal(fid,remote);else{await driveOpenId(fid);toast('Apresentação atualizada com a versão mais recente do Google Drive.')}}
-    else if(dirty)driveAuto();else setSaveState('Salvo no Drive');
+    /* mudanças locais pendentes: vão para o Drive (o salvamento automático sempre sobrescreve).
+       Sem mudanças locais e com versão mais nova no Drive (feita em outro computador): abre a do Drive. */
+    if(dirty)driveAuto();
+    else if(known&&remote&&remote!==known){await driveOpenId(fid);toast('Apresentação atualizada com a versão mais recente do Google Drive.')}
+    else setSaveState('Salvo no Drive');
   }catch(e){driveErr(e)}
 }
 async function driveOpenId(fid){
